@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EuroTrip Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="app">
+    <nav class="side" aria-label="Seções">
+      <div class="brand">EuroTrip Planner<small id="navTrip">Centro de controle da viagem</small></div>
+      <ul class="stations" id="nav"></ul>
+      <p class="sync" id="sync">Carregando dados…</p>
+    </nav>
+    <main id="main"><p class="mut">Carregando…</p></main>
+  </div>
+
+  <dialog id="dlg"></dialog>
+  <div id="toast" class="toast" hidden></div>
+  <input type="file" id="fileIn" accept=".json,application/json" hidden>
+
+  <!-- Bibliotecas do mapa (globais d3 e topojson) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <!-- App (módulos ES; precisa ser servido por HTTP, não abre via file://) -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
