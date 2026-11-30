@@ -6,14 +6,18 @@
   <title>EuroTrip Planner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://upload.wikimedia.org">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
   <div class="app">
     <nav class="side" aria-label="Seções">
-      <div class="brand">EuroTrip Planner<small id="navTrip">Centro de controle da viagem</small></div>
-      <ul class="stations" id="nav"></ul>
+      <a class="brand" href="#visao">
+        <span class="brand-mark">EuroTrip</span>
+        <small id="navTrip">Caderno da viagem</small>
+      </a>
+      <div class="nav" id="nav"></div>
       <p class="sync" id="sync">Carregando dados…</p>
     </nav>
     <main id="main"><p class="mut">Carregando…</p></main>

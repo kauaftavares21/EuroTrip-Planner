@@ -1,5 +1,6 @@
 /** Registro das páginas: rota (hash da URL) → função que gera o HTML. */
 import { overviewPage } from './overview.js';
+import { destinationsPage } from './destinations.js';
 import { itineraryPage } from './itinerary.js';
 import { mapPage } from './map.js';
 import { budgetPage } from './budget.js';
@@ -14,6 +15,7 @@ import { settingsPage } from './settings.js';
 
 export const PAGES = {
   visao: overviewPage,
+  destinos: destinationsPage,
   roteiro: itineraryPage,
   mapa: mapPage,
   orcamento: budgetPage,
