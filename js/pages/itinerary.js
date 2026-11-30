@@ -26,13 +26,28 @@ const activityColor = cat => ACTIVITY_COLORS[cat] || DEFAULT_ACTIVITY_COLOR;
 /** Categorias cujo custo já é lançado por outro caminho (não mostram "Lançar no orçamento"). */
 const CATEGORIES_WITH_OWN_EXPENSE = ['Alimentação', 'Transporte', 'Hospedagem'];
 
+/** Destaca o destino de um bate-volta sem mudar a cidade-base da hospedagem. */
+function dayTripOn(date) {
+  const activity = activitiesOn(date).find(item => findPlace(item.place)?.dayTripCity);
+  if (!activity) return null;
+  const place = findPlace(activity.place);
+  return { city: place.dayTripCity, country: place.country || '', base: cityName(cityIdOnDate(date)) };
+}
+
+function dayLabel(date, compact = false) {
+  const tripDay = dayTripOn(date);
+  return tripDay
+    ? `${tripDay.city} · bate-volta${compact ? '' : ` (base: ${tripDay.base})`}`
+    : cityName(cityIdOnDate(date));
+}
+
 /* =============== agenda diária =============== */
 
 function dayChips(days) {
   return `<div class="days">${days.map(d => {
     const cityId = cityIdOnDate(d);
     const count = trip.activities.filter(a => a.date === d).length;
-    return `<button aria-pressed="${ui.day === d}" data-act="day" data-d="${d}" style="--c:${esc(cityColor(cityId))}"><b>${esc(formatDateLong(d))}</b>${esc(cityName(cityId))} · ${count}</button>`;
+    return `<button aria-pressed="${ui.day === d}" data-act="day" data-d="${d}" style="--c:${esc(cityColor(cityId))}"><b>${esc(formatDateLong(d))}</b>${esc(dayLabel(d, true))} · ${count}</button>`;
   }).join('')}</div>`;
 }
 
@@ -58,7 +73,10 @@ function activityCard(act) {
   const canSendToBudget = +act.cost && !inBudget && !CATEGORIES_WITH_OWN_EXPENSE.includes(act.cat);
   const id = esc(act.id);
 
-  const meta = `${esc(act.cat)} · ${esc(activityAddress(act))}`
+  const tripDestination = place?.dayTripCity
+    ? `<b>${esc(place.dayTripCity)}${place.country ? `, ${esc(place.country)}` : ''} · bate-volta</b> · `
+    : '';
+  const meta = `${tripDestination}${esc(act.cat)} · ${esc(activityAddress(act))}`
     + ` | ${externalLink(mapsSearchUrl(coords, activityAddress(act) || act.name), 'mapa')}`
     + (bookingUrl ? ' · ' + userLink(bookingUrl, 'reserva/ingresso ↗') : '');
   const cost = (+act.cost ? `${formatMoney(act.cost, act.cur)} por pessoa · <b>${formatMoney(act.cost * travelers(), act.cur)}</b> casal` : 'Gratuito / sem custo direto')
@@ -85,7 +103,6 @@ function activityCard(act) {
 function agendaView(days) {
   const day = ui.day;
   const list = activitiesOn(day);
-  const cityId = cityIdOnDate(day);
   const costPerPerson = activitiesCostBRL(list);
   let totalKm = 0;
 
@@ -114,7 +131,7 @@ function agendaView(days) {
 
   afterRender(bindDragAndDrop);
 
-  const header = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div><h2 style="margin:0">${esc(formatDateLong(day))} · ${esc(cityName(cityId))}</h2><p class="small mut" style="margin:4px 0 0">${list.length} atividades · ${formatBRL(costPerPerson)} por pessoa · ~${decimalFormat.format(totalKm)} km de deslocamento (estim.)</p></div><div class="row"><button class="btn sm" data-act="recalc">Recalcular horários</button><button class="btn sm" data-act="suggest">Sugerir atividades</button><button class="btn sm pri" data-act="new-act">+ Atividade</button></div></div>`;
+  const header = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div><h2 style="margin:0">${esc(formatDateLong(day))} · ${esc(dayLabel(day))}</h2><p class="small mut" style="margin:4px 0 0">${list.length} atividades · ${formatBRL(costPerPerson)} por pessoa · ~${decimalFormat.format(totalKm)} km de deslocamento (estim.)</p></div><div class="row"><button class="btn sm" data-act="recalc">Recalcular horários</button><button class="btn sm" data-act="suggest">Sugerir atividades</button><button class="btn sm pri" data-act="new-act">+ Atividade</button></div></div>`;
   const body = list.length
     ? `<p class="small mut">Clima: previs&atilde;o indispon&iacute;vel sem servi&ccedil;o meteorol&oacute;gico configurado. Hor&aacute;rios e custos s&atilde;o estimativas edit&aacute;veis.</p><ul class="agenda" id="agenda" style="display:grid;gap:12px">${items}</ul>`
     : emptyState('Dia livre. Adicione uma atividade ou peça sugestões.', '<button class="btn" data-act="suggest">Sugerir atividades</button>');

@@ -9,7 +9,7 @@ import { sumForecastBy } from '../model/finance.js';
 import { pageHeader, dot, option, cityOptions, table, userLink, externalLink, emptyState } from '../ui/components.js';
 import { bars } from '../ui/charts.js';
 
-const SUPERMARKETS_NOTE = 'Redes para café da manhã, água e lanches: Mercadona, Dia e Carrefour Express (Espanha), Monoprix, Franprix e Carrefour City (França), Coop e Migros (Suíça — onde comer de mercado faz mais diferença), Carrefour, Conad, Esselunga e Pam (Itália). Garrafa de água de 1,5 L sai muito mais barata no mercado do que em quiosques turísticos.';
+const SUPERMARKETS_NOTE = 'Redes para café da manhã, água e lanches: Mercadona, Dia e Carrefour Express (Espanha), Monoprix, Franprix e Carrefour City (França), Carrefour, Conad, Esselunga e Pam (Itália). Garrafa de água de 1,5 L sai muito mais barata no mercado do que em quiosques turísticos.';
 
 function filteredPlaces() {
   const f = ui.foodFilter;

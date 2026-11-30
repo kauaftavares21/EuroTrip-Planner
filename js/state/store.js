@@ -7,7 +7,7 @@
  * - `ui`: estado só de tela (filtros, aba ativa, dia selecionado…), não é salvo.
  */
 import { SECTIONS } from '../config/constants.js';
-import { SEED } from '../../data/seed-15d.js';
+import { SEED } from '../../data/seed.js';
 import { clone } from '../lib/util.js';
 
 export { SEED };

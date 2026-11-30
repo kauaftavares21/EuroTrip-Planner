@@ -125,7 +125,7 @@ export function savingTips() {
   if (share('Alimentação') > 0.18) tips.push('No almoço, o menú del día (Espanha) e a formule déjeuner (Paris) e pizza al taglio (Itália) custam metade de um jantar. Café da manhã de padaria/supermercado economiza ~€10 por dia para o casal.');
   if (share('Passagens aéreas internacionais') > 0.3) tips.push('Passagens são o maior item: compare saída por GRU e BSB, multidestino × ida e volta pela mesma cidade, e voos de terça/quarta.');
   if ((byCategory.get('Taxas de bagagem') || 0) > 0) tips.push('Voando low-cost, viajar só com mala de cabine para os dois evita taxas em cada trecho.');
-  tips.push('Prado (fim do dia), Notre-Dame, Basílica de São Pedro, Piazzale Michelangelo e mirantes são gratuitos — use-os para equilibrar dias com ingressos caros.');
+  tips.push('Puerta del Sol, Plaza Mayor, Sacré-Cœur e praças históricas de Roma são opções gratuitas para equilibrar dias com ingressos pagos. Confira regras de acesso antes da visita.');
   return tips;
 }
 

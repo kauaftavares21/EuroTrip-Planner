@@ -88,29 +88,57 @@ function getRuntime() {
   }
 }
 
+function hasObsoleteItinerary(data) {
+  const oldCityIds = new Set(['luz', 'mil', 'vce', 'flr']);
+  return (data?.cities || []).some(city => oldCityIds.has(city.id));
+}
+
+function preservePersonalSettings(source, target) {
+  if (!source?.settings) return;
+  const personal = ['travelers', 'travelersNote', 'budget', 'saved', 'rates', 'rateNote', 'style', 'lodging', 'food', 'priorities'];
+  personal.forEach(key => {
+    if (source.settings[key] !== undefined) target.settings[key] = clone(source.settings[key]);
+  });
+}
+
+function archiveLocalData(key, value) {
+  const backupKey = `${key}:backup:${new Date().toISOString().slice(0, 10)}`;
+  if (!localStorage.getItem(backupKey)) localStorage.setItem(backupKey, value);
+}
+
 function loadLocal() {
   let stored = null;
+  let migrated = false;
+  const freshSeed = clone(SEED);
   try {
     stored = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY));
   } catch (e) { /* JSON inválido ou storage bloqueado */ }
+
+  if (hasObsoleteItinerary(stored)) {
+    try {
+      archiveLocalData(LOCAL_STORAGE_KEY, JSON.stringify(stored));
+      preservePersonalSettings(stored, freshSeed);
+      stored = null;
+      migrated = true;
+    } catch (e) { /* keep the saved trip if archiving fails */ }
+  }
+
   if (!stored) {
-    // Preserve the previous trip as a local backup before loading the new sample route.
+    // Preserve and migrate personal preferences from the previous storage version.
     try {
       const legacy = localStorage.getItem(LEGACY_LOCAL_STORAGE_KEY);
       if (legacy) {
-        const backupKey = `${LEGACY_LOCAL_STORAGE_KEY}:backup:${new Date().toISOString().slice(0, 10)}`;
-        if (!localStorage.getItem(backupKey)) localStorage.setItem(backupKey, legacy);
+        archiveLocalData(LEGACY_LOCAL_STORAGE_KEY, legacy);
         const previous = JSON.parse(legacy);
-        if (previous?.settings) {
-          const personal = ['travelers', 'travelersNote', 'budget', 'saved', 'rates', 'rateNote', 'style', 'lodging', 'food', 'priorities'];
-          personal.forEach(key => {
-            if (previous.settings[key] !== undefined) SEED.settings[key] = clone(previous.settings[key]);
-          });
-        }
+        preservePersonalSettings(previous, freshSeed);
+        migrated = true;
       }
     } catch (e) { /* keep the new sample route if the old data cannot be read */ }
   }
-  replaceTrip(stored && stored.settings ? Object.assign(blankTrip(), stored) : clone(SEED));
+
+  replaceTrip(stored && stored.settings ? Object.assign(blankTrip(), stored) : freshSeed);
+  if (migrated) saveLocal();
+  return migrated;
 }
 
 async function checkWritePermission(runtime) {
@@ -202,8 +230,10 @@ export async function loadTrip({ onReady, onRemoteChange }) {
   if (!db) {
     session.mode = 'local';
     session.provider = 'local';
-    loadLocal();
-    setSyncStatus('Modo local: dados salvos só neste navegador. Exporte um backup em Configurações.');
+    const migrated = loadLocal();
+    setSyncStatus(migrated
+      ? 'Roteiro de 15 dias carregado; dados anteriores arquivados neste navegador.'
+      : 'Modo local: dados salvos só neste navegador. Exporte um backup em Configurações.');
     onReady();
     return;
   }

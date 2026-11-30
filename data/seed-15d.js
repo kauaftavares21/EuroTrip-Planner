@@ -3,7 +3,7 @@
  * Preços e horários são estimativas editáveis, não reservas ou cotações.
  * Os lugares sem coordenadas usam busca externa no mapa para evitar pontos inventados.
  */
-import { SEED as LIBRARY } from './seed.js';
+import { PLACE_LIBRARY } from './seed-library.js';
 
 const START = '2027-03-26';
 const dateOn = day => {
@@ -22,7 +22,7 @@ const cities = [
   { id: 'mad2', name: 'Madrid (retorno)', country: 'Espanha', arrive: dateOn(14), depart: dateOn(15), lat: 40.4168, lon: -3.7038, color: '#0a5cff', cur: 'EUR' },
 ];
 
-const places = LIBRARY.places
+const places = PLACE_LIBRARY
   .filter(p => ['mad', 'bcn', 'par', 'rom'].includes(p.city))
   .map(p => ({ ...p }));
 const place = (pid, type, city, name, extra = {}) => ({
@@ -51,6 +51,7 @@ places.push(
   place('arc-triomphe', 'atracao', 'par', 'Arco do Triunfo', { addr: 'Arc de Triomphe, Paris', desc: 'Ingresso e horário devem ser confirmados.' }),
   place('seine', 'atracao', 'par', 'Margem do Rio Sena', { addr: 'Berges de Seine, Paris' }),
   place('vatican-castle', 'atracao', 'rom', 'Castel Sant’Angelo', { addr: 'Castel Sant’Angelo, Roma' }),
+  place('par-nord', 'estacao', 'par', 'Gare du Nord, Paris', { addr: 'Gare du Nord, Paris', desc: 'Estação do Eurostar para Bruxelles-Midi; confirme o terminal no bilhete.' }),
   place('tiber-bridge', 'atracao', 'rom', 'Ponte Sant’Angelo e Rio Tibre', { addr: 'Ponte Sant’Angelo, Roma' }),
   place('campidoglio', 'atracao', 'rom', 'Campidoglio', { addr: 'Piazza del Campidoglio, Roma' }),
   place('spanish-steps', 'atracao', 'rom', 'Piazza di Spagna', { addr: 'Piazza di Spagna, Roma' }),
@@ -151,14 +152,14 @@ const activities = [
   A(6,'20:15',90,'Jantar econômico','Alimentação','par','chartier',20),
 
   // Dia 7 — bate-volta a Bruxelas, sem hospedagem adicional
-  A(7,'06:30',45,'Deslocamento até a estação ferroviária','Transporte','par','glyon',4,{notes:'Estação e horário dependem do trem comprado.'}),
-  A(7,'07:30',100,'Trem Paris → Bruxelas','Transporte','par','bxl-grand-place',0,{addr:'Estação de partida em Paris → Bruxelles-Midi',notes:'Horário ilustrativo. Consultar Eurostar; reservar ida e volta.'}),
+  A(7,'06:30',45,'Deslocamento até a Gare du Nord','Transporte','par','par-nord',4,{notes:'Estimativa; confirme estação, horário e antecedência no bilhete.'}),
+  A(7,'07:30',100,'Trem Paris → Bruxelas','Transporte','par','bxl-grand-place',0,{addr:'Paris Gare du Nord → Bruxelles-Midi',notes:'Horário ilustrativo. Consultar Eurostar; reservar ida e volta.'}),
   A(7,'09:30',75,'Grand-Place','Passeio','par','bxl-grand-place'),
   A(7,'10:45',30,'Manneken Pis','Passeio','par','bxl-manneken'),
   A(7,'11:30',60,'Galeries Royales Saint-Hubert','Passeio','par','bxl-galeries',0,{rain:'Galerias cobertas.'}),
   A(7,'12:45',60,'Almoço com gastronomia belga','Alimentação','par','',18,{addr:'Centro de Bruxelas',notes:'Waffle e chocolate são opcionais; valores não confirmados.'}),
   A(7,'14:00',75,'Mont des Arts e tempo livre','Passeio','par','bxl-mont'),
-  A(7,'16:30',100,'Trem Bruxelas → Paris','Transporte','par','bxl-grand-place',0,{addr:'Bruxelles-Midi → estação de chegada em Paris',notes:'Horário ilustrativo; escolher retorno que permita margem para imprevistos.'}),
+  A(7,'16:30',100,'Trem Bruxelas → Paris','Transporte','par','bxl-grand-place',0,{addr:'Bruxelles-Midi → Paris Gare du Nord',notes:'Horário ilustrativo; escolher retorno que permita margem para imprevistos.'}),
   A(7,'19:00',60,'Jantar simples e retorno à hospedagem','Alimentação','par','',15,{addr:'Paris',notes:'Bate-volta sujeito à disponibilidade e custo dos trens. Se inviável, permaneçam em Paris.'}),
 
   // Dia 8 — Paris
@@ -241,8 +242,8 @@ const legs = [
   L('outbound', 'São Paulo (GRU)', 'Madrid', 1, '18:00', 'avião', { date: '2027-03-25', op: 'A definir', board: 'GRU', alight: 'MAD', dur: 600, access: 60, advance: 180, pricePP: 2900, cur: 'BRL', bag: 'Confirmar franquia', url: 'https://www.google.com/travel/flights', chosen: true, notes: 'Partida na véspera para chegada no Dia 1; tarifa e horários não confirmados.' }),
   L('mad-bcn', 'Madrid', 'Barcelona', 3, '09:00', 'trem', { op: 'Renfe / Ouigo / Iryo', board: 'Madrid Atocha', alight: 'Barcelona Sants', dur: 180, access: 45, advance: 30, pricePP: 35, url: 'https://www.renfe.com', chosen: true }),
   L('bcn-par', 'Barcelona', 'Paris', 5, '09:00', 'avião', { op: 'A definir', board: 'BCN', alight: 'CDG ou ORY', dur: 120, access: 60, advance: 120, pricePP: 70, extras: 60, bag: 'Confirmar bagagem e taxas', url: 'https://www.google.com/travel/flights', notes: 'Comparar custo porta a porta de CDG e ORY; horários e tarifa são estimativas.' }),
-  L('par-bxl-out', 'Paris', 'Bruxelas', 7, '07:30', 'trem', { op: 'Eurostar', board: 'Paris (estação a confirmar)', alight: 'Bruxelles-Midi', dur: 100, access: 30, advance: 30, pricePP: 45, url: 'https://www.eurostar.com', notes: 'Bate-volta; preço e disponibilidade não confirmados.' }),
-  L('bxl-par-back', 'Bruxelas', 'Paris', 7, '16:30', 'trem', { op: 'Eurostar', board: 'Bruxelles-Midi', alight: 'Paris (estação a confirmar)', dur: 100, access: 30, advance: 30, pricePP: 45, url: 'https://www.eurostar.com', notes: 'Retorno estimado; escolher após conferir tempo útil em Bruxelas.' }),
+  L('par-bxl-out', 'Paris', 'Bruxelas', 7, '07:30', 'trem', { op: 'Eurostar', board: 'Paris Gare du Nord', alight: 'Bruxelles-Midi', dur: 100, access: 30, advance: 30, pricePP: 45, url: 'https://www.eurostar.com', notes: 'Bate-volta; horário, preço e disponibilidade não confirmados.' }),
+  L('bxl-par-back', 'Bruxelas', 'Paris', 7, '16:30', 'trem', { op: 'Eurostar', board: 'Bruxelles-Midi', alight: 'Paris Gare du Nord', dur: 100, access: 30, advance: 30, pricePP: 45, url: 'https://www.eurostar.com', notes: 'Retorno estimado; escolher após conferir tempo útil em Bruxelas.' }),
   L('par-rom', 'Paris', 'Roma', 9, '09:00', 'avião', { op: 'A definir', board: 'CDG ou ORY', alight: 'FCO ou CIA', dur: 135, access: 60, advance: 120, pricePP: 80, extras: 60, bag: 'Confirmar franquia', url: 'https://www.google.com/travel/flights', notes: 'Comparar aeroportos e custo total dos traslados.' }),
   L('rom-nap-out', 'Roma', 'Nápoles', 12, '07:30', 'trem', { op: 'Trenitalia / Italo', board: 'Roma Termini', alight: 'Napoli Centrale', dur: 75, access: 30, advance: 30, pricePP: 30, url: 'https://www.trenitalia.com', notes: 'Bate-volta; horários e tarifas não confirmados.' }),
   L('nap-rom-back', 'Nápoles', 'Roma', 12, '16:30', 'trem', { op: 'Trenitalia / Italo', board: 'Napoli Centrale', alight: 'Roma Termini', dur: 75, access: 30, advance: 30, pricePP: 30, url: 'https://www.trenitalia.com', notes: 'Retorno estimado; verificar disponibilidade e tempo útil.' }),
