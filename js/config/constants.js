@@ -7,7 +7,8 @@
 export const SECTIONS = ['settings', 'cities', 'expenses', 'activities', 'legs', 'places', 'checklist', 'links', 'tips', 'dishes'];
 
 /** Chave usada no localStorage no modo local. */
-export const LOCAL_STORAGE_KEY = 'eurotrip:v1';
+export const LOCAL_STORAGE_KEY = 'eurotrip:v2';
+export const LEGACY_LOCAL_STORAGE_KEY = 'eurotrip:v1';
 
 /** Id especial de "cidade" para o país de origem. */
 export const ORIGIN_CITY_ID = 'br';
@@ -19,7 +20,7 @@ export const ROAD_FACTOR = 1.3;
 
 export const EXPENSE_CATEGORIES = [
   'Passagens aéreas internacionais', 'Hospedagem', 'Transporte entre cidades', 'Transporte público',
-  'Táxis e aplicativos de transporte', 'Alimentação', 'Cafeterias e lanches', 'Supermercados',
+  'Traslados de aeroportos', 'Táxis e aplicativos de transporte', 'Alimentação', 'Cafeterias e lanches', 'Supermercados',
   'Ingressos e atrações', 'Passeios e experiências', 'Seguro viagem', 'Internet e chip internacional',
   'Taxas de bagagem', 'Compras e lembranças', 'Documentação', 'Taxas bancárias e câmbio',
   'Despesas extras', 'Reserva de emergência',

@@ -24,7 +24,7 @@ const COLUMNS = [
   { h: 'Fecha', f: p => (p.closed || []).map(i => WEEKDAYS[i]).join(', ') || '—' },
   { h: 'Chuva', f: p => (p.indoor ? 'coberto' : 'ao ar livre') },
   { h: 'No roteiro', f: itineraryCell },
-  { h: 'Links', f: p => `${userLink(p.url, 'oficial ↗')}${p.lat != null ? ' ' + externalLink(mapsSearchUrl([p.lat, p.lon]), 'mapa ↗') : ''}` },
+  { h: 'Links', f: p => `${userLink(p.url, 'fonte')} ${externalLink(mapsSearchUrl(p.lat != null ? [p.lat, p.lon] : null, p.addr || p.name), 'mapa')}` },
   { h: '', f: p => `<button class="btn sm" data-act="edit-place" data-id="${esc(p.id)}">Editar</button>` },
 ];
 

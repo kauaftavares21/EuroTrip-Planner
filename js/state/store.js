@@ -7,7 +7,7 @@
  * - `ui`: estado só de tela (filtros, aba ativa, dia selecionado…), não é salvo.
  */
 import { SECTIONS } from '../config/constants.js';
-import { SEED } from '../../data/seed.js';
+import { SEED } from '../../data/seed-15d.js';
 import { clone } from '../lib/util.js';
 
 export { SEED };
@@ -18,6 +18,7 @@ export const session = {
   /** 'local' (localStorage) ou 'db' (banco compartilhado da página). */
   mode: 'local',
   canWrite: true,
+  provider: 'local',
 };
 
 export const ui = {

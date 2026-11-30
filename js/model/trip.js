@@ -34,7 +34,10 @@ export const sortedCities = () => [...trip.cities].sort((a, b) => (a.arrive || '
 export const cityNights = city => Math.max(1, diffDays(city.arrive, city.depart));
 
 /** Países distintos, na ordem em que aparecem no cadastro. */
-export const tripCountries = cities => [...new Set(cities.map(c => c.country))];
+export const tripCountries = cities => [...new Set([
+  ...cities.map(c => c.country),
+  ...trip.places.filter(p => p.dayTripCity && p.country).map(p => p.country),
+])];
 
 /** Em que cidade a viagem está numa data (ou 'br' antes da partida). */
 export function cityIdOnDate(date) {

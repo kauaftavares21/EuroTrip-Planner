@@ -44,7 +44,7 @@ const PLACE_COLUMNS = [
   },
   { h: 'Situações', f: p => esc(p.tags || '') },
   { h: 'Horário', f: p => `${esc(p.hours || 'verificar')}${(p.closed || []).length ? `<br><span class="small mut">fecha ${p.closed.map(i => WEEKDAYS[i]).join(', ')}</span>` : ''}` },
-  { h: 'Links', f: p => `${p.lat != null ? externalLink(mapsSearchUrl([p.lat, p.lon]), 'mapa ↗') + ' ' : ''}${userLink(p.url, 'site ↗')}<br><span class="est">${esc(p.src)}</span>` },
+  { h: 'Links', f: p => `${p.url ? userLink(p.url, 'site') + ' ' : ''}${externalLink(mapsSearchUrl(p.lat != null ? [p.lat, p.lon] : null, p.addr || p.name), 'mapa')}<br><span class="est">${esc(p.src)}</span>` },
   { h: '', f: p => `<button class="btn sm" data-act="edit-place" data-id="${esc(p.id)}">Editar</button> <button class="btn sm ghost" data-act="toact" data-id="${esc(p.id)}">+ Roteiro</button>` },
 ];
 

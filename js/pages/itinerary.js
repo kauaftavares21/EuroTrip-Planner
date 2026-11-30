@@ -59,7 +59,7 @@ function activityCard(act) {
   const id = esc(act.id);
 
   const meta = `${esc(act.cat)} · ${esc(activityAddress(act))}`
-    + (coords ? ` · ${externalLink(mapsSearchUrl(coords), 'mapa ↗')}` : '')
+    + ` | ${externalLink(mapsSearchUrl(coords, activityAddress(act) || act.name), 'mapa')}`
     + (bookingUrl ? ' · ' + userLink(bookingUrl, 'reserva/ingresso ↗') : '');
   const cost = (+act.cost ? `${formatMoney(act.cost, act.cur)} por pessoa · <b>${formatMoney(act.cost * travelers(), act.cur)}</b> casal` : 'Gratuito / sem custo direto')
     + (place?.book ? ' · <b>exige reserva</b>' : '')
@@ -89,23 +89,34 @@ function agendaView(days) {
   const costPerPerson = activitiesCostBRL(list);
   let totalKm = 0;
 
-  const items = list.map((act, i) => {
-    let hopHtml = '';
-    if (i) {
-      const hop = estimateHop(list[i - 1], act);
-      if (hop) {
-        if (!hop.long) totalKm += hop.km;
-        hopHtml = hopRow(list[i - 1], act, hop);
+  const parts = [
+    ['Manh&atilde;', a => timeToMinutes(a.start) < 12 * 60],
+    ['Tarde', a => timeToMinutes(a.start) >= 12 * 60 && timeToMinutes(a.start) < 18 * 60],
+    ['Noite', a => timeToMinutes(a.start) >= 18 * 60],
+  ];
+  const items = parts.map(([label, belongs]) => {
+    const activities = list.filter(belongs);
+    if (!activities.length) return '';
+    const cards = activities.map(act => {
+      const index = list.indexOf(act);
+      let hopHtml = '';
+      if (index) {
+        const hop = estimateHop(list[index - 1], act);
+        if (hop) {
+          if (!hop.long) totalKm += hop.km;
+          hopHtml = hopRow(list[index - 1], act, hop);
+        }
       }
-    }
-    return hopHtml + activityCard(act);
+      return hopHtml + activityCard(act);
+    }).join('');
+    return `<li class="daypart"><h3>${label}</h3><ul class="agenda" style="display:grid;gap:6px">${cards}</ul></li>`;
   }).join('');
 
   afterRender(bindDragAndDrop);
 
   const header = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div><h2 style="margin:0">${esc(formatDateLong(day))} · ${esc(cityName(cityId))}</h2><p class="small mut" style="margin:4px 0 0">${list.length} atividades · ${formatBRL(costPerPerson)} por pessoa · ~${decimalFormat.format(totalKm)} km de deslocamento (estim.)</p></div><div class="row"><button class="btn sm" data-act="recalc">Recalcular horários</button><button class="btn sm" data-act="suggest">Sugerir atividades</button><button class="btn sm pri" data-act="new-act">+ Atividade</button></div></div>`;
   const body = list.length
-    ? `<ul class="agenda" id="agenda" style="display:grid;gap:6px">${items}</ul>`
+    ? `<p class="small mut">Clima: previs&atilde;o indispon&iacute;vel sem servi&ccedil;o meteorol&oacute;gico configurado. Hor&aacute;rios e custos s&atilde;o estimativas edit&aacute;veis.</p><ul class="agenda" id="agenda" style="display:grid;gap:12px">${items}</ul>`
     : emptyState('Dia livre. Adicione uma atividade ou peça sugestões.', '<button class="btn" data-act="suggest">Sugerir atividades</button>');
 
   return dayChips(days) + header + body + `<div id="sugg"></div>`;

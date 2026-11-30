@@ -495,6 +495,24 @@ th.n {
   line-height: 1;
   white-space: nowrap;
 }
+.daypart {
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: color-mix(in srgb, var(--card) 82%, var(--bg));
+}
+.daypart > h3 {
+  margin: 0 0 10px;
+  color: var(--mut);
+  font-size: 13px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.daypart > .agenda {
+  margin: 0;
+  padding: 0;
+}
 .act .t small {
   display: block;
   font-size: 13px;

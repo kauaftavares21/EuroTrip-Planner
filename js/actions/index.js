@@ -3,7 +3,7 @@
  * Cada handler recebe o elemento clicado (`el.dataset` traz id, dia etc.) e o evento.
  */
 import { $, clone, uid, parseNumber } from '../lib/util.js';
-import { endTime } from '../lib/dates.js';
+import { endTime, addDays, diffDays } from '../lib/dates.js';
 import { trip, ui } from '../state/store.js';
 import { mutate, addItem, removeItem, findItem } from '../state/mutations.js';
 import { render, goTo } from '../ui/render.js';
@@ -13,6 +13,8 @@ import { NEW_ITEM } from '../ui/schemas.js';
 import { travelers, findCity, findCityByName, findPlace, cityName, activitiesOn, lodgingNights } from '../model/trip.js';
 import { showSuggestions } from '../pages/itinerary.js';
 import { SETTINGS_TEXT_FIELDS, FOREIGN_CURRENCIES } from '../pages/settings.js';
+import { save } from '../state/persistence.js';
+import { signOutSupabase } from '../state/supabase.js';
 import { reorderActivities, startAfter, activityFromPlace } from './itinerary.js';
 import { exportCSV, exportXLSX, exportBackup, loadSeed } from './data-io.js';
 
@@ -259,6 +261,7 @@ const dataActions = {
   'restore': () => $('#fileIn').click(),
   'reseed': () => confirmDialog('Substituir todos os dados pelo planejamento inicial? Faça um backup antes.', 'Substituir', loadSeed),
   'reseed-now': () => loadSeed(),
+  'signout': () => signOutSupabase(),
 };
 
 export const ACTIONS = {
@@ -274,9 +277,27 @@ export const ACTIONS = {
 /** Salva o formulário de configurações da viagem. */
 export function saveSettingsForm(form) {
   const fd = new FormData(form);
+  const oldStart = trip.settings.start;
+  const nextStart = fd.get('start') || oldStart;
+  const shift = oldStart && nextStart && oldStart !== nextStart ? diffDays(oldStart, nextStart) : 0;
+  const datedSections = {
+    cities: ['arrive', 'depart'], activities: ['date'], legs: ['date'],
+    expenses: ['date', 'due'], places: ['checkin', 'checkout'],
+    checklist: ['due'], links: ['date'],
+  };
   mutate('settings', () => {
     const s = trip.settings;
     SETTINGS_TEXT_FIELDS.forEach(k => (s[k] = fd.get(k) || ''));
+    s.start = nextStart;
+    if (shift) {
+      s.end = addDays(s.end, shift);
+      Object.entries(datedSections).forEach(([section, fields]) => {
+        trip[section].forEach(item => fields.forEach(field => {
+          if (item[field]) item[field] = addDays(item[field], shift);
+        }));
+        save(section);
+      });
+    }
     s.travelers = Math.max(1, Math.round(parseNumber(fd.get('travelers')) || 2));
     s.budget = parseNumber(fd.get('budget')) || 0;
     s.saved = parseNumber(fd.get('saved')) || 0;
@@ -286,5 +307,6 @@ export function saveSettingsForm(form) {
       const rate = parseNumber(fd.get('rate_' + c));
       if (rate) s.rates[c] = rate;
     });
-  }, 'Configurações salvas.');
+  }, shift ? '' : 'Configurações salvas.');
+  if (shift) toast('Datas e itens da viagem ajustados.');
 }

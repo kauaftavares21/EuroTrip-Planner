@@ -6,9 +6,11 @@
  *   disponível. Cada seção é um documento `trip/<seção>` sincronizado em tempo real.
  * - **local**: fallback em `localStorage`, só neste navegador.
  */
-import { SECTIONS, LOCAL_STORAGE_KEY } from '../config/constants.js';
+import { SECTIONS, LOCAL_STORAGE_KEY, LEGACY_LOCAL_STORAGE_KEY } from '../config/constants.js';
 import { $, clone, uid } from '../lib/util.js';
 import { trip, session, SEED, blankTrip, replaceTrip } from './store.js';
+import { hasSupabaseConfig, hasAnySupabaseConfig } from '../config/supabase.js';
+import { connectSupabase, saveSupabaseSection, showSupabaseError } from './supabase.js';
 
 const SAVE_DEBOUNCE_MS = 500;
 const RETRY_DELAY_MS = 800;
@@ -18,6 +20,7 @@ const CONNECT_TIMEOUT_MS = 10000;
 const CLIENT_ID = uid('c');
 
 let db = null;
+let usingSupabase = false;
 const loaded = {};
 const writing = {};
 const dirty = {};
@@ -57,7 +60,8 @@ async function flush(section) {
   dirty[section] = false;
   setSyncStatus('Salvando…');
   try {
-    await db.doc('trip/' + section).set({ v: trip[section], at: Date.now(), by: CLIENT_ID });
+    if (usingSupabase) await saveSupabaseSection(section);
+    else await db.doc('trip/' + section).set({ v: trip[section], at: Date.now(), by: CLIENT_ID });
     setSyncStatus('Tudo salvo · sincronizado');
   } catch (e) {
     if (e && e.code === 'invalid_argument') {
@@ -89,6 +93,23 @@ function loadLocal() {
   try {
     stored = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY));
   } catch (e) { /* JSON inválido ou storage bloqueado */ }
+  if (!stored) {
+    // Preserve the previous trip as a local backup before loading the new sample route.
+    try {
+      const legacy = localStorage.getItem(LEGACY_LOCAL_STORAGE_KEY);
+      if (legacy) {
+        const backupKey = `${LEGACY_LOCAL_STORAGE_KEY}:backup:${new Date().toISOString().slice(0, 10)}`;
+        if (!localStorage.getItem(backupKey)) localStorage.setItem(backupKey, legacy);
+        const previous = JSON.parse(legacy);
+        if (previous?.settings) {
+          const personal = ['travelers', 'travelersNote', 'budget', 'saved', 'rates', 'rateNote', 'style', 'lodging', 'food', 'priorities'];
+          personal.forEach(key => {
+            if (previous.settings[key] !== undefined) SEED.settings[key] = clone(previous.settings[key]);
+          });
+        }
+      }
+    } catch (e) { /* keep the new sample route if the old data cannot be read */ }
+  }
   replaceTrip(stored && stored.settings ? Object.assign(blankTrip(), stored) : clone(SEED));
 }
 
@@ -147,6 +168,28 @@ function subscribeSections(onData) {
  * @param {{ onReady: () => void, onRemoteChange: () => void }} handlers
  */
 export async function loadTrip({ onReady, onRemoteChange }) {
+  if (hasAnySupabaseConfig() && !hasSupabaseConfig()) {
+    session.mode = 'auth';
+    session.canWrite = false;
+    setSyncStatus('Configuracao do Supabase incompleta.');
+    showSupabaseError('Preencha URL, chave publicavel e UUID da viagem em js/config/supabase.js.');
+    return;
+  }
+  if (hasSupabaseConfig()) {
+    usingSupabase = true;
+    session.mode = 'auth';
+    session.provider = 'supabase';
+    try {
+      await connectSupabase({ onReady, onRemoteChange });
+    } catch (error) {
+      session.mode = 'auth';
+      session.canWrite = false;
+      setSyncStatus('Falha de conexao com Supabase.');
+      showSupabaseError(error?.message);
+    }
+    return;
+  }
+
   const runtime = getRuntime();
   if (runtime) {
     try {
@@ -158,6 +201,7 @@ export async function loadTrip({ onReady, onRemoteChange }) {
 
   if (!db) {
     session.mode = 'local';
+    session.provider = 'local';
     loadLocal();
     setSyncStatus('Modo local: dados salvos só neste navegador. Exporte um backup em Configurações.');
     onReady();
@@ -165,6 +209,7 @@ export async function loadTrip({ onReady, onRemoteChange }) {
   }
 
   session.mode = 'db';
+  session.provider = 'claude';
   replaceTrip(blankTrip());
   await checkWritePermission(runtime);
   subscribeSections(onRemoteChange);

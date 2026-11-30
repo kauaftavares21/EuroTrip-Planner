@@ -28,7 +28,9 @@ export function routeStrip() {
     .join('');
   const back = station('var(--ink)', 'Volta', esc(formatDateShort(settings.end)), ' ext');
 
-  return `<div class="route" role="img" aria-label="Rota da viagem">${origin}${cities}${back}</div>`;
+  const dayTrips = [...new Set(trip.places.filter(p => p.dayTripCity).map(p => p.dayTripCity))];
+  return `<div class="route" role="img" aria-label="Rota da viagem">${origin}${cities}${back}</div>`
+    + (dayTrips.length ? `<p class="small mut">Bate-voltas sem hospedagem adicional: ${esc(dayTrips.join(' · '))}.</p>` : '');
 }
 
 /** Pontos acumulados (previsto e pago) pela data de cada despesa. */
@@ -57,9 +59,20 @@ function kpiGrid(summary, cities, countries) {
   const committedBar = progressBar(Math.min(100, pct * 100), pct > 1 ? 'var(--bad)' : 'var(--blue)', 'margin-top:6px');
   const diff = summary.paidVsEstimated;
 
+  const destinations = new Set([
+    ...cities.map(c => c.name.replace(' (retorno)', '')),
+    ...trip.places.filter(p => p.dayTripCity).map(p => p.dayTripCity),
+  ]);
+  const nights = cities.reduce((sum, city) => sum + cityNights(city), 0);
+  const attractions = trip.activities.filter(a => ['Atração', 'Museu', 'Passeio', 'Experiência'].includes(a.cat)).length;
+  const selectedLegs = trip.legs.filter(l => l.chosen).length;
+
   return `<div class="grid sec" style="margin-top:12px">`
     + kpi('Dias para a partida', countdown, `${tripDays()} dias de viagem`)
-    + kpi('Países e cidades', `${countries.length} · ${cities.length}`, esc(countries.join(', ')))
+    + kpi('Países e cidades', `${countries.length} · ${destinations.size}`, esc(countries.join(', ')))
+    + kpi('Dias e noites', `${tripDays()} · ${nights}`, 'noites de hospedagem planejadas')
+    + kpi('Atrações e passeios', attractions, 'inclui atividades opcionais')
+    + kpi('Deslocamentos selecionados', selectedLegs, 'trechos marcados para a rota')
     + kpi('Orçamento total', formatBRL(summary.budget), `previsto: ${formatBRL(summary.forecast)}`)
     + kpi('Reservado ou pago', formatBRL(summary.committed), `${Math.round(pct * 100)}% do orçamento comprometido${committedBar}`)
     + kpi('Gastos realizados', formatBRL(summary.paid), diff ? `${diff > 0 ? '+' : ''}${formatBRL(diff)} vs. estimado` : 'pagos até agora')

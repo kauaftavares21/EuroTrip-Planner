@@ -7,7 +7,7 @@ import { sortedCities, cityNights } from '../model/trip.js';
 import { pageHeader, cardHeader, dot, table } from '../ui/components.js';
 
 /** Campos de texto livre do perfil (lidos de volta em actions/settings.js). */
-export const SETTINGS_TEXT_FIELDS = ['name', 'origin', 'airports', 'start', 'end', 'travelersNote', 'style', 'lodging', 'food', 'priorities', 'rateNote'];
+export const SETTINGS_TEXT_FIELDS = ['name', 'origin', 'airports', 'start', 'travelersNote', 'style', 'lodging', 'food', 'priorities', 'rateNote'];
 
 /** Moedas com taxa editável (BRL é sempre 1). */
 export const FOREIGN_CURRENCIES = CURRENCIES.filter(c => c !== 'BRL');
@@ -23,7 +23,7 @@ function profileForm() {
     + input('origin', 'Origem')
     + input('airports', 'Aeroportos de saída')
     + input('start', 'Data de ida', 'date')
-    + input('end', 'Data de volta', 'date')
+    + `<label class="f">Data de volta<input type="date" value="${esc(s.end)}" readonly><small class="small mut">A data acompanha os 15 dias do roteiro.</small></label>`
     + input('travelers', 'Viajantes', 'number')
     + input('travelersNote', 'Quem viaja')
     + input('budget', 'Orçamento total (R$)', 'number')
@@ -57,15 +57,18 @@ function citiesCard() {
 }
 
 function dataCard() {
-  const explanation = session.mode === 'db'
-    ? 'Os dados ficam salvos com esta página e aparecem para quem você compartilhar com permissão de edição (por exemplo, quem viaja com você).'
-    : 'Modo local: os dados ficam só neste navegador. Exporte um backup com frequência.';
+  const explanation = session.provider === 'supabase'
+    ? 'Dados sincronizados pelo Supabase e restritos aos membros cadastrados desta viagem.'
+    : session.mode === 'db'
+      ? 'Os dados ficam sincronizados com esta pagina e seguem as permissoes do ambiente.'
+      : 'Modo local: os dados ficam so neste navegador. Exporte um backup com frequencia.';
   return `<div class="card sec"><h2>Dados e backup</h2><p class="small">${explanation}</p><div class="row">`
     + `<button class="btn" data-act="backup">Baixar backup (.json)</button>`
     + `<button class="btn" data-act="restore">Importar backup</button>`
     + `<button class="btn" data-act="csv">Exportar despesas (CSV)</button>`
     + `<button class="btn" data-act="xlsx">Exportar tudo (Excel)</button>`
     + `<button class="btn ghost" data-act="reseed">Restaurar planejamento inicial</button>`
+    + (session.provider === 'supabase' ? `<button class="btn ghost" data-act="signout">Sair da conta</button>` : '')
     + `</div></div>`;
 }
 

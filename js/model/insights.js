@@ -1,10 +1,10 @@
 /** Alertas, dicas de economia e progresso do planejamento, derivados dos dados. */
 import { WEEKDAYS, COMMITTED_STATUSES } from '../config/constants.js';
 import { trip } from '../state/store.js';
-import { diffDays, todayISO, weekdayOf, formatDateLong } from '../lib/dates.js';
+import { diffDays, todayISO, weekdayOf, formatDateLong, timeToMinutes } from '../lib/dates.js';
 import { formatBRL } from '../lib/format.js';
 import { estimatedBRL, paidBRL, forecastBRL, financeSummary, sumForecastBy, cityForecastBRL, isCommitted } from './finance.js';
-import { isActive, cityNights, findPlace, groupLegs, legCostBRL, isClosedOn } from './trip.js';
+import { isActive, cityNights, findPlace, groupLegs, legCostBRL, isClosedOn, estimateHop } from './trip.js';
 
 /** Quanto acima do estimado (proporção) um pagamento precisa estar para gerar alerta. */
 const OVERPAID_TOLERANCE = 1.02;
@@ -47,7 +47,7 @@ export function buildAlerts() {
   });
 
   // Cidades muito acima da média de custo diário
-  const cityDaily = trip.cities.map(city => ({ city, perDay: cityForecastBRL(city.id) / cityNights(city) }));
+  const cityDaily = trip.cities.filter(city => cityNights(city) > 0).map(city => ({ city, perDay: cityForecastBRL(city.id) / cityNights(city) }));
   const average = cityDaily.reduce((s, x) => s + x.perDay, 0) / (cityDaily.length || 1);
   cityDaily.forEach(({ city, perDay }) => {
     if (average && perDay > average * EXPENSIVE_CITY_FACTOR) {
@@ -73,6 +73,41 @@ export function buildAlerts() {
     const weekday = weekdayOf(a.date);
     if (place && isClosedOn(place, weekday) && a.status !== 'cancelado') {
       push('bad', `${place.name} costuma fechar às ${WEEKDAYS[weekday]}s — está no roteiro em ${formatDateLong(a.date)}.`, 'roteiro');
+    }
+  });
+
+  // Schedule overlaps, insufficient transfer gaps, and long packed days.
+  const byDate = new Map();
+  trip.activities.filter(a => a.status !== 'cancelado' && a.date).forEach(a => {
+    if (!byDate.has(a.date)) byDate.set(a.date, []);
+    byDate.get(a.date).push(a);
+  });
+  byDate.forEach((items, date) => {
+    items.sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+    const activeMinutes = items
+      .filter(item => ['Atração', 'Museu', 'Passeio', 'Experiência', 'Compras'].includes(item.cat))
+      .reduce((sum, item) => sum + (+item.dur || 0), 0);
+    if (activeMinutes > 9 * 60) push('warn', `${formatDateLong(date)} tem mais de 9 horas de passeios planejados; considere deixar pausas.`, 'roteiro');
+    items.forEach((item, index) => {
+      const next = items[index + 1];
+      if (!next) return;
+      const free = timeToMinutes(next.start) - (timeToMinutes(item.start) + (+item.dur || 0));
+      if (free < 0) {
+        push('bad', `Atividades sobrepostas em ${formatDateLong(date)}: "${item.name}" e "${next.name}".`, 'roteiro');
+        return;
+      }
+      if (item.cat === 'Transporte' || next.cat === 'Transporte') return;
+      const hop = estimateHop(item, next);
+      if (hop && !hop.long && hop.min > free) {
+        push('warn', `Pouco tempo para o deslocamento entre "${item.name}" e "${next.name}" em ${formatDateLong(date)}.`, 'roteiro');
+      }
+    });
+  });
+
+  trip.activities.forEach(a => {
+    const place = findPlace(a.place);
+    if (place?.book && !['confirmado', 'realizado', 'cancelado'].includes(a.status)) {
+      push('warn', `Confirme a reserva ou o ingresso de "${a.name}".`, 'roteiro');
     }
   });
 

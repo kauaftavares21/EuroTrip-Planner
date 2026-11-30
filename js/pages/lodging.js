@@ -24,7 +24,7 @@ function lodgingBlock(h) {
     + `<p class="small">${esc(h.addr || '')} ${esc(h.desc || '')}</p>`
     + `<p>${price}${h.rating ? ` · nota ${esc(h.rating)}` : ''}</p>`
     + `<p class="small mut">Check-in ${esc(formatDateShort(h.checkin) || '—')} · check-out ${esc(formatDateShort(h.checkout) || '—')}</p>`
-    + `<div class="row">${h.lat != null ? externalLink(mapsSearchUrl([h.lat, h.lon]), 'Mapa', 'btn sm ghost') : ''}${userLink(h.url, 'reserva ↗')}<button class="btn sm" data-act="edit-place" data-id="${id}">Editar</button>${budgetButton}<button class="btn sm ghost" data-act="del-place" data-id="${id}">Excluir</button></div></div>`;
+    + `<div class="row">${externalLink(mapsSearchUrl(h.lat != null ? [h.lat, h.lon] : null, h.addr || h.name), 'Mapa', 'btn sm ghost')}${userLink(h.url, 'reserva ↗')}<button class="btn sm" data-act="edit-place" data-id="${id}">Editar</button>${budgetButton}<button class="btn sm ghost" data-act="del-place" data-id="${id}">Excluir</button></div></div>`;
 }
 
 /** Links de busca já preenchidos com cidade, datas e número de hóspedes. */
