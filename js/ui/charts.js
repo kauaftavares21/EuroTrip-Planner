@@ -16,7 +16,7 @@ export function bars(rows, max, colorFn) {
   const top = max || Math.max(1, ...rows.map(r => r[1]));
   return rows.map(([label, value, extra], i) => {
     const width = Math.max(1, value / top * 100);
-    const color = colorFn ? colorFn(label, i) : 'var(--ink)';
+    const color = colorFn ? colorFn(label, i) : 'var(--text)';
     return `<div class="brow"><span title="${esc(label)}">${esc(label)}</span>`
       + `<div class="bar"><span style="width:${width}%;background:${color}"></span></div>`
       + `<span class="n">${formatBRL(value)}${extra ? ' <span class="mut small">' + extra + '</span>' : ''}</span></div>`;
@@ -49,7 +49,7 @@ export function donut(rows) {
       ? 'M80,10 A70,70 0 1 1 79.99,10 L79.99,36 A44,44 0 1 0 80,36Z'
       : `M${point(angle, OUTER)} A${OUTER},${OUTER} 0 ${large} 1 ${point(next, OUTER)} L${point(next, INNER)} A${INNER},${INNER} 0 ${large} 0 ${point(angle, INNER)}Z`;
     angle = next;
-    return `<path d="${d}" fill="${CHART_PALETTE[i]}"><title>${esc(label)}: ${formatBRL(value)}</title></path>`;
+    return `<path d="${d}" style="fill:${CHART_PALETTE[i]}"><title>${esc(label)}: ${formatBRL(value)}</title></path>`;
   }).join('');
 
   const legend = slices
@@ -113,9 +113,9 @@ function drawLineChart(svg, series) {
 
   series.forEach(s => {
     if (!s.pts.length) return;
-    out += `<polyline fill="none" stroke="${s.c}" stroke-width="3" stroke-linejoin="round" points="${s.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}"/>`;
+    out += `<polyline fill="none" style="stroke:${s.c}" stroke-width="3" stroke-linejoin="round" points="${s.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}"/>`;
     const last = s.pts[s.pts.length - 1];
-    out += `<circle cx="${X(last[0])}" cy="${Y(last[1])}" r="4" fill="${s.c}"/>`;
+    out += `<circle cx="${X(last[0])}" cy="${Y(last[1])}" r="4" style="fill:${s.c}"/>`;
   });
   svg.innerHTML = out;
 }

@@ -2,12 +2,11 @@
  * Consultas sobre a viagem: cidades, lugares, atividades, trechos e hospedagens.
  * Funções puras de leitura sobre `trip` — nenhuma altera o estado.
  */
-import { ORIGIN_CITY_ID, INACTIVE_STATUSES, ROAD_FACTOR } from '../config/constants.js';
+import { ORIGIN_CITY_ID, INACTIVE_STATUSES, ROAD_FACTOR, CITY_COLOR_TOKENS, OTHER_CITY_COLOR } from '../config/constants.js';
 import { trip } from '../state/store.js';
 import { diffDays, timeToMinutes } from '../lib/dates.js';
 import { haversineKm, travelKm, latLon } from '../lib/geo.js';
 
-const FALLBACK_CITY_COLOR = '#9aa3b2';
 
 /* ---------------- viagem ---------------- */
 
@@ -24,7 +23,10 @@ export const toBRL = (value, currency) => value * (trip.settings.rates?.[currenc
 export const findCity = id => trip.cities.find(c => c.id === id);
 export const findCityByName = name => trip.cities.find(c => c.name === name);
 export const cityName = id => (id === ORIGIN_CITY_ID ? 'Brasil' : findCity(id)?.name || '—');
-export const cityColor = id => findCity(id)?.color || FALLBACK_CITY_COLOR;
+const cityKey = name => String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\(.*?\)/g, '').trim();
+/** Cor da cidade: token da cidade conhecida; senão a cor salva no cadastro; senão neutro. */
+export const colorOfCity = city => (city && (CITY_COLOR_TOKENS[cityKey(city.name)] || city.color)) || OTHER_CITY_COLOR;
+export const cityColor = id => colorOfCity(findCity(id));
 export const cityColorByName = name => cityColor(findCityByName(name)?.id);
 export const countryOf = id => (id === ORIGIN_CITY_ID ? 'Brasil' : findCity(id)?.country || 'Geral');
 

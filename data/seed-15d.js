@@ -15,11 +15,11 @@ let seq = 0;
 const id = prefix => `${prefix}-15d-${++seq}`;
 
 const cities = [
-  { id: 'mad', name: 'Madrid', country: 'Espanha', arrive: dateOn(1), depart: dateOn(3), lat: 40.4168, lon: -3.7038, color: '#0a5cff', cur: 'EUR' },
-  { id: 'bcn', name: 'Barcelona', country: 'Espanha', arrive: dateOn(3), depart: dateOn(5), lat: 41.3874, lon: 2.1686, color: '#ffb400', cur: 'EUR' },
-  { id: 'par', name: 'Paris', country: 'França', arrive: dateOn(5), depart: dateOn(9), lat: 48.8566, lon: 2.3522, color: '#7b3fe4', cur: 'EUR' },
-  { id: 'rom', name: 'Roma', country: 'Itália', arrive: dateOn(9), depart: dateOn(14), lat: 41.9028, lon: 12.4964, color: '#00a05a', cur: 'EUR' },
-  { id: 'mad2', name: 'Madrid (retorno)', country: 'Espanha', arrive: dateOn(14), depart: dateOn(15), lat: 40.4168, lon: -3.7038, color: '#0a5cff', cur: 'EUR' },
+  { id: 'mad', name: 'Madrid', country: 'Espanha', arrive: dateOn(1), depart: dateOn(3), lat: 40.4168, lon: -3.7038, cur: 'EUR' },
+  { id: 'bcn', name: 'Barcelona', country: 'Espanha', arrive: dateOn(3), depart: dateOn(5), lat: 41.3874, lon: 2.1686, cur: 'EUR' },
+  { id: 'par', name: 'Paris', country: 'França', arrive: dateOn(5), depart: dateOn(9), lat: 48.8566, lon: 2.3522, cur: 'EUR' },
+  { id: 'rom', name: 'Roma', country: 'Itália', arrive: dateOn(9), depart: dateOn(14), lat: 41.9028, lon: 12.4964, cur: 'EUR' },
+  { id: 'mad2', name: 'Madrid (retorno)', country: 'Espanha', arrive: dateOn(14), depart: dateOn(15), lat: 40.4168, lon: -3.7038, cur: 'EUR' },
 ];
 
 const places = PLACE_LIBRARY

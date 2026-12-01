@@ -8,7 +8,7 @@ import { progressBar } from '../ui/charts.js';
 function checklistItem(item) {
   const late = !item.done && item.due && item.due < todayISO();
   const due = item.due
-    ? `<br><span class="small ${late ? '' : 'mut'}" style="${late ? 'color:var(--bad);font-weight:700' : ''}">${late ? 'atrasado · ' : ''}até ${esc(formatDateLong(item.due))}</span>`
+    ? `<br><span class="small ${late ? '' : 'mut'}" style="${late ? 'color:var(--alert);font-weight:700' : ''}">${late ? 'atrasado · ' : ''}até ${esc(formatDateLong(item.due))}</span>`
     : '';
   const notes = item.notes ? `<br><span class="est">${esc(item.notes)}</span>` : '';
   return `<div class="chk${item.done ? ' done' : ''}"><input type="checkbox" data-act="chk" data-id="${esc(item.id)}"${item.done ? ' checked' : ''} aria-label="Concluído"><span class="tx" style="flex:1">${esc(item.text)}${due}${notes}</span><button class="btn sm ghost" data-act="edit-chk" data-id="${esc(item.id)}">Editar</button></div>`;
@@ -25,6 +25,6 @@ export function checklistPage() {
   }).join('');
 
   return pageHeader('Checklist e documentos', `${done} de ${items.length} itens concluídos.`, `<button class="btn pri" data-act="new-chk">+ Item</button>`)
-    + progressBar(items.length ? done / items.length * 100 : 0, 'var(--green)', 'height:14px;margin-bottom:16px')
+    + progressBar(items.length ? done / items.length * 100 : 0, 'var(--success)', 'height:14px;margin-bottom:16px')
     + `<div class="g2">${cards}</div>`;
 }

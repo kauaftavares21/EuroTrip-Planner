@@ -25,7 +25,7 @@ function linkItem(l) {
   const title = safeUrl(l.url)
     ? `<a class="b" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)} ↗</a>`
     : `<b>${esc(l.title)}</b>`;
-  return `<div style="padding:8px 0;border-bottom:1px solid var(--line)">`
+  return `<div style="padding:8px 0;border-bottom:1px solid var(--border)">`
     + `<div class="row" style="justify-content:space-between">${title}${l.status !== 'referência' ? statusPill(l.status) : ''}</div>`
     + (l.code ? `<div class="small">Código: <b>${esc(l.code)}</b> <button class="btn sm ghost" data-act="copy" data-t="${esc(l.code)}">Copiar</button></div>` : '')
     + (l.date ? `<div class="small mut">${esc(formatDateLong(l.date))}</div>` : '')

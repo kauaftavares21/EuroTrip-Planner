@@ -3,7 +3,7 @@
  * agenda diária, lista, linha do tempo, calendário e por cidade.
  */
 import {
-  ACTIVITY_CATEGORIES, ACTIVITY_STATUSES, ACTIVITY_COLORS, DEFAULT_ACTIVITY_COLOR, ITINERARY_VIEWS, WEEKDAYS,
+  ACTIVITY_CATEGORIES, ACTIVITY_STATUSES, ACTIVITY_COLORS, DEFAULT_ACTIVITY_COLOR, LIGHT_ACTIVITY_CATEGORIES, ITINERARY_VIEWS, WEEKDAYS,
   MONTHS, PLACE_TYPES, FOOD_PLACE_TYPES,
 } from '../config/constants.js';
 import { $, esc } from '../lib/util.js';
@@ -14,7 +14,7 @@ import { formatBRL, formatMoney, formatDuration, formatDistance, decimalFormat }
 import { travelKm, mapsSearchUrl, mapsDirectionsUrl, latLon } from '../lib/geo.js';
 import { trip, ui } from '../state/store.js';
 import {
-  travelers, sortedCities, cityName, cityColor, cityIdOnDate, findPlace, lodgingIn, activitiesOn, activityCoords,
+  travelers, sortedCities, cityName, cityColor, colorOfCity, cityIdOnDate, findPlace, lodgingIn, activitiesOn, activityCoords,
   activityAddress, activitiesCostBRL, estimateHop, byDateTime, isClosedOn, hasExpenseFrom,
 } from '../model/trip.js';
 import { pageHeader, cardHeader, cityCardOpen, dot, statusPill, option, cityOptions, table, userLink, externalLink, emptyState } from '../ui/components.js';
@@ -59,7 +59,7 @@ function hopRow(prev, act, hop) {
   const route = hop.min
     ? `${formatDistance(hop.km)} · ~${hop.min} min ${esc(act.mode || hop.mode)} <span class="est">(estim.)</span> · ${externalLink(mapsDirectionsUrl(activityCoords(prev), activityCoords(act), hop.tm), 'rota ↗')}`
     : 'mesmo local';
-  const warning = freeMinutes < hop.min ? ` · <b style="color:var(--bad)">tempo insuficiente (${freeMinutes} min livres)</b>` : '';
+  const warning = freeMinutes < hop.min ? ` · <b style="color:var(--alert)">tempo insuficiente (${freeMinutes} min livres)</b>` : '';
   return `<li class="hop">${route}${warning}</li>`;
 }
 
@@ -197,7 +197,7 @@ export function showSuggestions() {
       { h: 'Local', f: x => `<b>${esc(x.p.name)}</b><br><span class="small mut">${esc(PLACE_TYPES[x.p.type]?.label)} · ${esc(x.p.desc || x.p.dish || '')}</span>` },
       { h: 'Distância', n: 1, f: x => formatDistance(x.km) },
       { h: 'Custo pp', n: 1, f: x => (+x.p.cost ? formatMoney(x.p.cost, x.p.cur) : 'grátis') },
-      { h: 'Aviso', f: x => (x.closed ? '<b style="color:var(--bad)">fecha neste dia</b>' : (x.p.book ? 'exige reserva' : '')) },
+      { h: 'Aviso', f: x => (x.closed ? '<b style="color:var(--alert)">fecha neste dia</b>' : (x.p.book ? 'exige reserva' : '')) },
       { h: '', f: x => `<button class="btn sm" data-act="addsug" data-id="${esc(x.p.id)}">Adicionar</button>` },
     ], candidates)
     : emptyState('Sem mais locais cadastrados nesta cidade.');
@@ -244,7 +244,7 @@ function timelineView(days) {
     if (end <= TIMELINE_START) return '';
     const left = (start - TIMELINE_START) / span * 100;
     const width = Math.max(0.8, (end - start) / span * 100);
-    const darkText = a.cat === 'Descanso' ? 'color:#111' : '';
+    const darkText = LIGHT_ACTIVITY_CATEGORIES.includes(a.cat) ? 'color:var(--on-light)' : '';
     return `<span data-act="goday" data-d="${day}" title="${esc(a.start + ' ' + a.name)}" style="left:${left}%;width:${width}%;background:${activityColor(a.cat)};${darkText}">${esc(a.name)}</span>`;
   };
 
@@ -288,7 +288,7 @@ function calendarView(days) {
 
 function byCityView() {
   const hasOriginActivities = trip.activities.some(a => a.city === 'br');
-  const groups = sortedCities().concat(hasOriginActivities ? [{ id: 'br', name: 'Brasil (origem)', color: '#111', arrive: '', depart: '' }] : []);
+  const groups = sortedCities().concat(hasOriginActivities ? [{ id: 'br', name: 'Brasil (origem)', arrive: '', depart: '' }] : []);
 
   return groups.map(c => {
     const acts = trip.activities.filter(a => a.city === c.id).sort(byDateTime);
@@ -298,7 +298,7 @@ function byCityView() {
 
     const daysHtml = dates.map(d => `<h3 style="margin:12px 0 4px;font-size:15px"><a href="#roteiro" data-act="goday" data-d="${d}">${esc(formatDateLong(d))}</a></h3><div class="small">${acts.filter(a => a.date === d).map(a => `<div style="padding:3px 0"><b>${esc(a.start)}</b> ${esc(a.name)} <span class="mut">· ${esc(a.cat)}</span></div>`).join('')}</div>`).join('');
 
-    return cityCardOpen(c.color)
+    return cityCardOpen(colorOfCity(c))
       + cardHeader(c.name, `<span class="small mut">${period}${acts.length} atividades · ${formatBRL(cost)}/pessoa</span>`)
       + daysHtml + '</div>';
   }).join('');

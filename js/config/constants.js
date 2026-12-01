@@ -45,18 +45,21 @@ export const BUDGET_SCENARIOS = { 'econômico': 0.85, 'intermediário': 1, 'conf
 
 export const ACTIVITY_STATUSES = ['planejado', 'confirmado', 'realizado', 'cancelado'];
 export const ACTIVITY_CATEGORIES = ['Alimentação', 'Atração', 'Museu', 'Passeio', 'Experiência', 'Transporte', 'Hospedagem', 'Descanso', 'Compras'];
+/* Cores de categoria: tokens --cat-* de assets/styles.css (nunca as cores das cidades). */
 export const ACTIVITY_COLORS = {
-  'Alimentação': '#e6261f',
-  'Atração': '#0a5cff',
-  'Museu': '#5b3fd6',
-  'Passeio': '#00a05a',
-  'Experiência': '#d6338a',
-  'Transporte': '#444b57',
-  'Hospedagem': '#111',
-  'Descanso': '#9aa3b2',
-  'Compras': '#ffb400',
+  'Alimentação': 'var(--cat-magenta)',
+  'Atração': 'var(--cat-slate)',
+  'Museu': 'var(--cat-khaki)',
+  'Passeio': 'var(--cat-brown)',
+  'Experiência': 'var(--cat-rose)',
+  'Transporte': 'var(--cat-ink)',
+  'Hospedagem': 'var(--cat-ink)',
+  'Descanso': 'var(--cat-stone)',
+  'Compras': 'var(--cat-sand)',
 };
-export const DEFAULT_ACTIVITY_COLOR = '#999';
+/** Categorias com cor clara: texto escuro por cima. */
+export const LIGHT_ACTIVITY_CATEGORIES = ['Experiência', 'Descanso', 'Compras'];
+export const DEFAULT_ACTIVITY_COLOR = 'var(--cat-stone)';
 
 /** Visualizações da página de roteiro. */
 export const ITINERARY_VIEWS = [
@@ -78,17 +81,17 @@ export const LEG_SCORE_WEIGHTS = { cost: 0.55, time: 0.35, connections: 0.1 };
 
 /** Tipos de lugar: rótulo, cor e símbolo usado no mapa. */
 export const PLACE_TYPES = {
-  hospedagem: { label: 'Hospedagem', color: '#111111', shape: 'square' },
-  restaurante: { label: 'Restaurante', color: '#e6261f', shape: 'circle' },
-  cafeteria: { label: 'Cafeteria', color: '#8a4b20', shape: 'circle' },
-  padaria: { label: 'Padaria', color: '#ffb400', shape: 'circle' },
-  mercado: { label: 'Mercado', color: '#00a05a', shape: 'circle' },
-  supermercado: { label: 'Supermercado', color: '#0b6b3f', shape: 'circle' },
-  'comida-de-rua': { label: 'Comida de rua', color: '#ff7a00', shape: 'circle' },
-  atracao: { label: 'Atração', color: '#0a5cff', shape: 'diamond' },
-  estacao: { label: 'Estação', color: '#7b3fe4', shape: 'triangle' },
-  aeroporto: { label: 'Aeroporto', color: '#555c68', shape: 'triangle' },
-  encontro: { label: 'Ponto de encontro', color: '#d6338a', shape: 'star' },
+  hospedagem: { label: 'Hospedagem', color: 'var(--cat-ink)', shape: 'square' },
+  restaurante: { label: 'Restaurante', color: 'var(--cat-magenta)', shape: 'circle' },
+  cafeteria: { label: 'Cafeteria', color: 'var(--cat-brown)', shape: 'circle' },
+  padaria: { label: 'Padaria', color: 'var(--cat-sand)', shape: 'circle' },
+  mercado: { label: 'Mercado', color: 'var(--cat-khaki)', shape: 'circle' },
+  supermercado: { label: 'Supermercado', color: 'var(--cat-khaki)', shape: 'circle' },
+  'comida-de-rua': { label: 'Comida de rua', color: 'var(--cat-rose)', shape: 'circle' },
+  atracao: { label: 'Atração', color: 'var(--cat-slate)', shape: 'diamond' },
+  estacao: { label: 'Estação', color: 'var(--cat-khaki)', shape: 'triangle' },
+  aeroporto: { label: 'Aeroporto', color: 'var(--cat-stone)', shape: 'triangle' },
+  encontro: { label: 'Ponto de encontro', color: 'var(--cat-magenta)', shape: 'star' },
 };
 
 export const FOOD_PLACE_TYPES = ['restaurante', 'cafeteria', 'padaria', 'mercado', 'supermercado', 'comida-de-rua'];
@@ -108,7 +111,19 @@ export const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 export const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 /** Paleta dos gráficos (rosca, séries). */
-export const CHART_PALETTE = ['#0a5cff', '#e6261f', '#ffb400', '#00a05a', '#7b3fe4', '#ff7a00', '#9aa3b2'];
+export const CHART_PALETTE = ['var(--cat-slate)', 'var(--cat-magenta)', 'var(--cat-sand)', 'var(--cat-khaki)', 'var(--cat-brown)', 'var(--cat-rose)', 'var(--cat-stone)'];
+
+/**
+ * Cor de cada cidade: token --city-* de assets/styles.css, escolhido pelo nome
+ * (sem acento, minúsculo, sem "(retorno)"). Essas cores representam somente cidades.
+ */
+export const CITY_COLOR_TOKENS = {
+  madrid: 'var(--city-madrid)',
+  barcelona: 'var(--city-barcelona)',
+  paris: 'var(--city-paris)',
+  roma: 'var(--city-roma)',
+};
+export const OTHER_CITY_COLOR = 'var(--city-other)';
 
 /** Nome do país em português → nome usado no arquivo de geometria (inglês). */
 export const COUNTRY_NAMES_EN = {

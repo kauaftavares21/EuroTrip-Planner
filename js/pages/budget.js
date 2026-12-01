@@ -29,7 +29,7 @@ function filteredExpenses() {
 
 function kpiGrid(summary) {
   const diff = summary.paidVsEstimated;
-  const available = `<span style="color:${summary.available < 0 ? 'var(--bad)' : 'inherit'}">${formatBRL(summary.available)}</span>`;
+  const available = `<span style="color:${summary.available < 0 ? 'var(--action)' : 'inherit'}">${formatBRL(summary.available)}</span>`;
   const forecastPct = summary.budget ? Math.round(summary.forecast / summary.budget * 100) : 0;
   return `<div class="grid">`
     + kpi('Orçamento total', formatBRL(summary.budget), `<a href="#config">alterar</a>`)
@@ -58,7 +58,7 @@ function savingsCard(summary) {
   const scenarios = budgetScenarios(summary.forecast, months);
   const vsBudget = total => {
     const over = total > summary.budget;
-    return `<span style="color:${over ? 'var(--bad)' : 'var(--ok)'}">${over ? '+' : ''}${formatBRL(total - summary.budget)}</span>`;
+    return `<span style="color:${over ? 'var(--action)' : 'var(--success)'}">${over ? '+' : ''}${formatBRL(total - summary.budget)}</span>`;
   };
 
   return `<div class="card"><h2>Planejamento de economia</h2><div class="fgrid" style="margin-top:0"><label class="f">Orçamento disponível (R$)<input inputmode="decimal" data-set="budget" value="${esc(settings.budget)}"></label><label class="f">Já guardado (R$)<input inputmode="decimal" data-set="saved" value="${esc(settings.saved || 0)}"></label></div>

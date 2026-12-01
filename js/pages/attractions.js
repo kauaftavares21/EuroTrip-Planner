@@ -5,7 +5,7 @@ import { formatDateShort } from '../lib/dates.js';
 import { formatMoney } from '../lib/format.js';
 import { mapsSearchUrl } from '../lib/geo.js';
 import { trip } from '../state/store.js';
-import { travelers, sortedCities, placesIn } from '../model/trip.js';
+import { travelers, sortedCities, placesIn, colorOfCity } from '../model/trip.js';
 import { pageHeader, table, userLink, externalLink, emptyState } from '../ui/components.js';
 import { cityHero, matchPhoto, thumb, heroBanner } from '../ui/photos.js';
 
@@ -38,8 +38,8 @@ function cityCard(city) {
   const total = attractions.reduce((s, p) => s + (+p.cost || 0), 0);
   const title = `<span class="eyebrow">${esc(city.country || '')}</span><h2>${esc(city.name)}</h2>`;
   const sub = `${attractions.length} atrações · ${formatMoney(total, 'EUR')} por pessoa se fizer todas`;
-  return `<section class="card sec city-card" style="--c:${esc(city.color)}">`
-    + heroBanner(cityHero(city.name), title, sub, city.color).replace('class="hero', 'class="hero slim')
+  return `<section class="card sec city-card" style="--c:${esc(colorOfCity(city))}">`
+    + heroBanner(cityHero(city.name), title, sub, colorOfCity(city)).replace('class="hero', 'class="hero slim')
     + (attractions.length ? table(COLUMNS, attractions) : emptyState('Sem atrações cadastradas.'))
     + `</section>`;
 }

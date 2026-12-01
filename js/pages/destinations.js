@@ -2,7 +2,7 @@
 import { esc } from '../lib/util.js';
 import { formatDateShort } from '../lib/dates.js';
 import { trip } from '../state/store.js';
-import { sortedCities, cityNights } from '../model/trip.js';
+import { sortedCities, cityNights, colorOfCity } from '../model/trip.js';
 import { FOOD_PLACE_TYPES } from '../config/constants.js';
 import { pageHeader, emptyState } from '../ui/components.js';
 import { cityMedia, matchPhoto, photoCard, heroBanner } from '../ui/photos.js';
@@ -71,8 +71,8 @@ function citySection(city, returnStay) {
   const title = `<span class="eyebrow">${esc(city.country || media?.country || '')}</span><h2>${esc(name)}</h2>`;
   const sub = `${esc(dates)} · ${nights} ${nights === 1 ? 'noite' : 'noites'}`;
 
-  return `<section class="dest" id="city-${esc(city.id)}" style="--c:${esc(city.color)}">
-    ${heroBanner(media?.hero, title, sub, city.color)}
+  return `<section class="dest" id="city-${esc(city.id)}" style="--c:${esc(colorOfCity(city))}">
+    ${heroBanner(media?.hero, title, sub, colorOfCity(city))}
     <div class="dest-body">
       <h4 class="lbl">O que ver</h4>
       ${placesGallery(places, media?.places)}

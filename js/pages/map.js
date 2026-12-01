@@ -11,7 +11,7 @@ import { formatBRL, formatMoney, formatDistance, formatDuration, intFormat } fro
 import { haversineKm, travelKm, mapsSearchUrl, mapsDirectionsUrl, latLon } from '../lib/geo.js';
 import { trip, ui } from '../state/store.js';
 import {
-  travelers, sortedCities, findCity, cityName, cityColor, cityNights, lodgingIn, activitiesOn, activityCoords,
+  travelers, sortedCities, findCity, cityName, cityColor, colorOfCity, cityNights, lodgingIn, activitiesOn, activityCoords,
   activityAddress, legCostBRL, legDoorToDoor, legEndpoints, chosenLegs,
 } from '../model/trip.js';
 import { cityForecastBRL } from '../model/finance.js';
@@ -101,11 +101,6 @@ export function mapPage() {
 
 /* ---------------- desenho ---------------- */
 
-function isDarkTheme() {
-  const theme = document.documentElement.dataset.theme;
-  return (matchMedia('(prefers-color-scheme: dark)').matches && theme !== 'light') || theme === 'dark';
-}
-
 const SYMBOLS = () => ({
   square: d3.symbolSquare, circle: d3.symbolCircle, diamond: d3.symbolDiamond, triangle: d3.symbolTriangle, star: d3.symbolStar,
 });
@@ -141,13 +136,13 @@ function drawMap() {
   const W = box.clientWidth;
   const H = box.clientHeight;
   const isCity = ui.map !== 'geral';
-  const dark = isDarkTheme();
+  // Tokens de assets/styles.css. Em SVG, var() só funciona em `style`, não nos atributos.
   const colors = {
-    land: dark ? '#1b2230' : '#ffffff',
-    border: dark ? '#3a4456' : '#c9ced8',
-    visited: dark ? '#2a3b5a' : '#fff4d6',
-    halo: dark ? '#0e1116' : '#fff',
-    ink: dark ? '#eef0f3' : '#111',
+    land: 'var(--surface)',
+    border: 'var(--border)',
+    visited: 'var(--surface-raised)',
+    halo: 'var(--surface)',
+    ink: 'var(--text)',
   };
 
   const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
@@ -160,8 +155,8 @@ function drawMap() {
     const visited = new Set(trip.cities.map(c => COUNTRY_NAMES_EN[c.country] || c.country));
     g.append('g').selectAll('path').data(countries.features).join('path')
       .attr('d', path)
-      .attr('fill', d => (!isCity && visited.has(d.properties.name) ? colors.visited : colors.land))
-      .attr('stroke', colors.border)
+      .style('fill', d => (!isCity && visited.has(d.properties.name) ? colors.visited : colors.land))
+      .style('stroke', colors.border)
       .attr('stroke-width', isCity ? 0 : 1)
       .attr('vector-effect', 'non-scaling-stroke')
       .attr('opacity', isCity ? 0.55 : 1);
@@ -172,7 +167,7 @@ function drawMap() {
     const sw = proj.invert([0, H]);
     const ne = proj.invert([W, 0]);
     const grid = d3.geoGraticule().extent([[sw[0] - 0.01, sw[1] - 0.01], [ne[0] + 0.01, ne[1] + 0.01]]).step([0.01, 0.01]);
-    g.append('path').datum(grid()).attr('d', path).attr('fill', 'none').attr('stroke', colors.border)
+    g.append('path').datum(grid()).attr('d', path).attr('fill', 'none').style('stroke', colors.border)
       .attr('stroke-width', 0.5).attr('vector-effect', 'non-scaling-stroke').attr('opacity', 0.6);
   }
 
@@ -200,9 +195,9 @@ function drawMap() {
     if (!xy || xy[0] < -50 || xy[0] > W + 50 || xy[1] < -50 || xy[1] > H + 50) return;
     const confirmed = COMMITTED_STATUSES.includes(p.status);
     const faded = p.type === 'hospedagem' && !confirmed ? 'fill-opacity=".55"' : '';
-    const shape = `<path d="${symbolPath(p.type, isCity ? 170 : 90)}" fill="${PLACE_TYPES[p.type].color}" stroke="#fff" stroke-width="1.5" ${faded}/>`;
+    const shape = `<path d="${symbolPath(p.type, isCity ? 170 : 90)}" style="fill:${PLACE_TYPES[p.type].color};stroke:var(--on-dark)" stroke-width="1.5" ${faded}/>`;
     const name = p.name.length > 30 ? p.name.slice(0, 28) + '…' : p.name;
-    const label = isCity ? `<text x="9" y="4" font-size="12" font-weight="600" paint-order="stroke" stroke="${colors.halo}" stroke-width="3" fill="currentColor">${esc(name)}</text>` : '';
+    const label = isCity ? `<text x="9" y="4" font-size="12" font-weight="600" paint-order="stroke" style="stroke:${colors.halo}" stroke-width="3" fill="currentColor">${esc(name)}</text>` : '';
     addMark(xy[0], xy[1], shape + label, () => showPlacePanel(p));
   });
 
@@ -211,15 +206,15 @@ function drawMap() {
     sortedCities().forEach(c => {
       const xy = proj([c.lon, c.lat]);
       addMark(xy[0], xy[1],
-        `<circle r="12" fill="${colors.halo}" stroke="${esc(c.color)}" stroke-width="6"/>`
-        + `<text x="18" y="-4" font-size="16" font-weight="800" paint-order="stroke" stroke="${colors.halo}" stroke-width="4" fill="currentColor">${esc(c.name)}</text>`
-        + `<text x="18" y="13" font-size="12" paint-order="stroke" stroke="${colors.halo}" stroke-width="3" fill="currentColor" opacity=".8">${esc(formatDateShort(c.arrive))}–${esc(formatDateShort(c.depart))}</text>`,
+        `<circle r="12" style="fill:${colors.halo};stroke:${esc(colorOfCity(c))}" stroke-width="6"/>`
+        + `<text x="18" y="-4" font-size="16" font-weight="800" paint-order="stroke" style="stroke:${colors.halo}" stroke-width="4" fill="currentColor">${esc(c.name)}</text>`
+        + `<text x="18" y="13" font-size="12" paint-order="stroke" style="stroke:${colors.halo}" stroke-width="3" fill="currentColor" opacity=".8">${esc(formatDateShort(c.arrive))}–${esc(formatDateShort(c.depart))}</text>`,
         () => showCityPanel(c), true);
     });
   }
 
   floatingLabels.forEach(([x, y, text]) =>
-    addMark(x, y, `<text font-size="13" font-weight="700" paint-order="stroke" stroke="${colors.halo}" stroke-width="3" fill="currentColor">${esc(text)}</text>`));
+    addMark(x, y, `<text font-size="13" font-weight="700" paint-order="stroke" style="stroke:${colors.halo}" stroke-width="3" fill="currentColor">${esc(text)}</text>`));
 
   if (isCity) drawScaleBar(svg, proj, W, H);
 
@@ -238,11 +233,11 @@ function drawLegs(layer, path, proj, W, H, colors, floatingLabels) {
   chosenLegs().forEach(leg => {
     const [a, b] = legEndpoints(leg);
     const dash = leg.mode === 'avião' ? '10 7' : (leg.mode === 'ônibus' || leg.mode === 'barco') ? '2 6' : null;
-    const color = a ? a.color : (b ? b.color : '#111');
+    const color = colorOfCity(a || b);
 
     if (a && b) {
       layer.append('path').datum({ type: 'LineString', coordinates: [[a.lon, a.lat], [b.lon, b.lat]] })
-        .attr('d', path).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 6)
+        .attr('d', path).attr('fill', 'none').style('stroke', color).attr('stroke-width', 6)
         .attr('stroke-linecap', 'round').attr('stroke-dasharray', dash).attr('vector-effect', 'non-scaling-stroke');
     } else if (a || b) {
       const city = a || b;
@@ -250,7 +245,7 @@ function drawLegs(layer, path, proj, W, H, colors, floatingLabels) {
       const arriving = !!b; // chegada na Europa: seta vem da esquerda; volta: sai por baixo
       const end = arriving ? [0, p[1] + H * 0.12] : [p[0] - W * 0.12, H];
       layer.append('line').attr('x1', p[0]).attr('y1', p[1]).attr('x2', end[0]).attr('y2', end[1])
-        .attr('stroke', colors.ink).attr('stroke-width', 3).attr('stroke-dasharray', '10 7')
+        .style('stroke', colors.ink).attr('stroke-width', 3).attr('stroke-dasharray', '10 7')
         .attr('vector-effect', 'non-scaling-stroke').attr('opacity', 0.6);
       floatingLabels.push(arriving ? [8, p[1] + H * 0.12 - 8, `Ida: ${leg.from}`] : [end[0] - 70, H - 30, `Volta: ${leg.to}`]);
     }
@@ -267,11 +262,11 @@ function drawDayRoute(layer, proj, addMark) {
   const color = cityColor(ui.map);
 
   layer.append('polyline').attr('points', points.map(p => p.join(',')).join(' ')).attr('fill', 'none')
-    .attr('stroke', color).attr('stroke-width', 5).attr('stroke-linejoin', 'round')
+    .style('stroke', color).attr('stroke-width', 5).attr('stroke-linejoin', 'round')
     .attr('vector-effect', 'non-scaling-stroke').attr('opacity', 0.85);
   acts.forEach((a, i) => {
     const [x, y] = points[i];
-    addMark(x, y, `<circle r="11" fill="${esc(color)}"/><text text-anchor="middle" dy="4" font-size="12" font-weight="800" fill="#fff">${i + 1}</text>`, () => showActivityPanel(a), true);
+    addMark(x, y, `<circle r="11" style="fill:${esc(color)}"/><text text-anchor="middle" dy="4" font-size="12" font-weight="800" style="fill:var(--on-dark)">${i + 1}</text>`, () => showActivityPanel(a), true);
   });
 }
 

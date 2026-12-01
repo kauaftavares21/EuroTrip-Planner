@@ -4,7 +4,7 @@ import { formatDateLong, formatDateShort } from '../lib/dates.js';
 import { formatBRL, formatMoney } from '../lib/format.js';
 import { mapsSearchUrl } from '../lib/geo.js';
 import { trip } from '../state/store.js';
-import { travelers, toBRL, sortedCities, cityNights, lodgingNights, placesIn, hasExpenseFrom } from '../model/trip.js';
+import { travelers, toBRL, sortedCities, colorOfCity, cityNights, lodgingNights, placesIn, hasExpenseFrom } from '../model/trip.js';
 import { pageHeader, cardHeader, cityCardOpen, statusPill, userLink, externalLink, emptyState } from '../ui/components.js';
 
 function lodgingBlock(h) {
@@ -40,7 +40,7 @@ function cityCard(city) {
   const body = lodgings.length
     ? lodgings.map(lodgingBlock).join('')
     : emptyState('Sem hospedagem cadastrada.', `<button class="btn" data-act="new-hotel" data-city="${esc(city.id)}">Adicionar</button>`);
-  return cityCardOpen(city.color)
+  return cityCardOpen(colorOfCity(city))
     + cardHeader(city.name, `<span class="small mut">${esc(formatDateLong(city.arrive))} → ${esc(formatDateLong(city.depart))} · ${cityNights(city)} noites</span>`)
     + body
     + searchLinks(city)

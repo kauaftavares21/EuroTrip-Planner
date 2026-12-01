@@ -166,6 +166,7 @@ export const NEW_ITEM = {
   tips: () => ({ country: 'Geral', cat: '', text: '' }),
   cities: () => ({
     name: '', country: '', arrive: trip.settings.start, depart: trip.settings.end, lat: null, lon: null,
-    color: '#7b3fe4', cur: 'EUR',
+    // <input type=color> exige hex; cidades conhecidas usam os tokens --city-* e ignoram este valor.
+    color: '#9a9187', cur: 'EUR',
   }),
 };

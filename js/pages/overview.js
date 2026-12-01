@@ -29,7 +29,7 @@ export function routeStrip() {
     const nights = cityNights(c);
     const cityKey = c.name.replace(/\s*\(.*\)/, '');
     const destination = sortedCities().find(item => item.name.replace(/\s*\(.*\)/, '') === cityKey);
-    return `<a class="pc" href="#destinos" data-city="${esc(destination?.id || c.id)}" style="--c:${esc(c.color)}">
+    return `<a class="pc" href="#destinos" data-city="${esc(destination?.id || c.id)}" style="--c:${esc(cityColor(c.id))}">
       <figure class="pc-ph">${img(cityHero(c.name), 'm', c.name)}</figure>
       <div class="pc-b"><span class="pc-k">${String(i + 1).padStart(2, '0')} · ${esc(c.country || '')}</span><b>${esc(c.name)}</b>
       <span class="pc-i">${esc(formatDateShort(c.arrive))} – ${esc(formatDateShort(c.depart))} · ${nights} ${nights === 1 ? 'noite' : 'noites'}</span></div></a>`;
@@ -65,7 +65,7 @@ function cumulativeSeries() {
 
 function kpiGrid(summary, cities, countries) {
   const pct = summary.committedShare;
-  const committedBar = progressBar(Math.min(100, pct * 100), pct > 1 ? 'var(--bad)' : 'var(--accent)', 'margin-top:8px');
+  const committedBar = progressBar(Math.min(100, pct * 100), pct > 1 ? 'var(--action)' : 'var(--text)', 'margin-top:8px');
   const diff = summary.paidVsEstimated;
 
   const destinations = new Set([
@@ -121,7 +121,7 @@ function progressCard() {
     .slice(0, LIST_LIMIT);
 
   const rows = progress.parts
-    .map(([label, done, total]) => `<div class="brow"><span>${esc(label)}</span>${progressBar(total ? done / total * 100 : 0, 'var(--ink)')}<span class="n">${done}/${total}</span></div>`)
+    .map(([label, done, total]) => `<div class="brow"><span>${esc(label)}</span>${progressBar(total ? done / total * 100 : 0, 'var(--text)')}<span class="n">${done}/${total}</span></div>`)
     .join('');
 
   const paymentsHtml = upcomingPayments.length
@@ -133,7 +133,7 @@ function progressCard() {
     ], upcomingPayments)
     : '<p class="mut">Nada pendente.</p>';
 
-  return `<div class="card"><h2>Planejamento ${Math.round(progress.pct * 100)}% concluído</h2>${progressBar(progress.pct * 100, 'var(--olive)', 'height:10px;margin-bottom:10px')}${rows}
+  return `<div class="card"><h2>Planejamento ${Math.round(progress.pct * 100)}% concluído</h2>${progressBar(progress.pct * 100, 'var(--success)', 'height:10px;margin-bottom:10px')}${rows}
       <h3 style="margin-top:18px">Próximas reservas e pagamentos</h3>${paymentsHtml}</div>`;
 }
 
@@ -168,15 +168,15 @@ function estimatedVsPaidCard() {
     .filter(r => r[1] || r[2]);
   const max = Math.max(...rows.map(r => Math.max(r[1], r[2])));
 
-  const html = rows.map(([cat, estimated, paid]) => `<div class="brow"><span title="${esc(cat)}">${esc(cat)}</span><div>${progressBar(estimated / max * 100, 'var(--accent-soft)', 'height:8px')}${progressBar(paid / max * 100, 'var(--accent)', 'height:8px;margin-top:3px')}</div><span class="n">${formatBRL(paid)} / ${formatBRL(estimated)}</span></div>`).join('');
+  const html = rows.map(([cat, estimated, paid]) => `<div class="brow"><span title="${esc(cat)}">${esc(cat)}</span><div>${progressBar(estimated / max * 100, 'var(--text-muted)', 'height:8px')}${progressBar(paid / max * 100, 'var(--text)', 'height:8px;margin-top:3px')}</div><span class="n">${formatBRL(paid)} / ${formatBRL(estimated)}</span></div>`).join('');
 
   return `<div class="card"><h2>Previsto × real por categoria</h2><p class="small mut">Barra clara: estimado · barra escura: pago</p>${html}</div>`;
 }
 
 function evolutionCard() {
   const { forecastPts, paidPts } = cumulativeSeries();
-  lineChart('evo', [{ c: '#b5532f', pts: forecastPts }, { c: '#5f6b3a', pts: paidPts }]);
-  return `<div class="card"><h2>Evolução acumulada das despesas</h2><p class="small mut">${dot('#b5532f')}previsto ${dot('#5f6b3a', ';margin-left:10px')}pago — pela data de cada despesa</p><div class="fig" style="min-height:240px;background:none;border:0"><svg id="evo"></svg></div></div>`;
+  lineChart('evo', [{ c: 'var(--text)', pts: forecastPts }, { c: 'var(--success)', pts: paidPts }]);
+  return `<div class="card"><h2>Evolução acumulada das despesas</h2><p class="small mut">${dot('var(--text)')}previsto ${dot('var(--success)', ';margin-left:10px')}pago — pela data de cada despesa</p><div class="fig" style="min-height:240px;background:none;border:0"><svg id="evo"></svg></div></div>`;
 }
 
 export function overviewPage() {

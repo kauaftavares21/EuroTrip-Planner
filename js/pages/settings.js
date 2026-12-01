@@ -3,7 +3,7 @@ import { CURRENCIES } from '../config/constants.js';
 import { esc } from '../lib/util.js';
 import { formatDateLong } from '../lib/dates.js';
 import { trip, session } from '../state/store.js';
-import { sortedCities, cityNights } from '../model/trip.js';
+import { sortedCities, cityNights, colorOfCity } from '../model/trip.js';
 import { pageHeader, cardHeader, dot, table } from '../ui/components.js';
 
 /** Campos de texto livre do perfil (lidos de volta em actions/settings.js). */
@@ -44,7 +44,7 @@ function profileForm() {
 
 function citiesCard() {
   const rows = table([
-    { h: 'Cidade', f: c => `${dot(c.color)}<b>${esc(c.name)}</b>` },
+    { h: 'Cidade', f: c => `${dot(colorOfCity(c))}<b>${esc(c.name)}</b>` },
     { h: 'País', f: c => esc(c.country) },
     { h: 'Chegada', f: c => esc(formatDateLong(c.arrive)) },
     { h: 'Saída', f: c => esc(formatDateLong(c.depart)) },

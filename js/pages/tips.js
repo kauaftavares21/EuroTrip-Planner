@@ -5,7 +5,7 @@ import { pageHeader } from '../ui/components.js';
 
 function tipItem(t) {
   const id = esc(t.id);
-  return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="pill">${esc(t.cat)}</span><p style="margin:6px 0">${esc(t.text)}</p><button class="btn sm ghost" data-act="edit-tip" data-id="${id}">Editar</button> <button class="btn sm ghost" data-act="del-tip" data-id="${id}">Excluir</button></div>`;
+  return `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><span class="pill">${esc(t.cat)}</span><p style="margin:6px 0">${esc(t.text)}</p><button class="btn sm ghost" data-act="edit-tip" data-id="${id}">Editar</button> <button class="btn sm ghost" data-act="del-tip" data-id="${id}">Excluir</button></div>`;
 }
 
 export function tipsPage() {

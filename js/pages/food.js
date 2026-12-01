@@ -4,7 +4,7 @@ import { esc } from '../lib/util.js';
 import { formatMoney, formatDistance } from '../lib/format.js';
 import { mapsSearchUrl } from '../lib/geo.js';
 import { trip, ui } from '../state/store.js';
-import { travelers, cityName, cityColor, cityColorByName, distanceFromLodging, sortedCities } from '../model/trip.js';
+import { travelers, cityName, cityColor, cityColorByName, colorOfCity, distanceFromLodging, sortedCities } from '../model/trip.js';
 import { sumForecastBy } from '../model/finance.js';
 import { pageHeader, dot, option, cityOptions, table, userLink, externalLink, emptyState } from '../ui/components.js';
 import { bars } from '../ui/charts.js';
@@ -38,7 +38,7 @@ function dishesShowcase() {
     }).join('');
     groups.push(`<div class="dish-group"><h3>${color ? dot(color) : ''}${esc(base)}<small>${esc(media.country)}</small></h3><div class="gallery dishes">${cards}</div></div>`);
   };
-  sortedCities().filter(c => !f.city || c.id === f.city).forEach(c => add(c.name, c.id, c.color));
+  sortedCities().filter(c => !f.city || c.id === f.city).forEach(c => add(c.name, c.id, colorOfCity(c)));
   if (!f.city) [...new Set(trip.places.filter(p => p.dayTripCity).map(p => p.dayTripCity))].forEach(n => add(n, null, ''));
 
   const notes = (trip.dishes || []).map(d => `<p><b>${esc(d.country)}:</b> ${esc(d.items)}</p>`).join('');
