@@ -6,9 +6,9 @@
  * roda logo depois que o HTML é inserido.
  */
 import { $, esc } from '../lib/util.js';
-import { formatDateShort, todayISO, diffDays } from '../lib/dates.js';
+import { formatDateShort } from '../lib/dates.js';
 import { trip, session, SEED } from '../state/store.js';
-import { sortedCities, tripDays } from '../model/trip.js';
+import { sortedCities } from '../model/trip.js';
 import { PAGES } from '../pages/index.js';
 import { img, cityHero } from './photos.js';
 
@@ -72,16 +72,6 @@ function uniqueCities() {
   });
 }
 
-function countdownBlock() {
-  const s = trip.settings;
-  if (!s?.start) return '';
-  const left = diffDays(todayISO(), s.start);
-  const big = left > 0 ? `${left}<small>${left === 1 ? 'dia' : 'dias'}</small>` : left === 0 ? 'Hoje' : 'Em viagem';
-  const label = left > 0 ? 'para embarcar' : '';
-  return `<div class="trip-card"><div class="cd">${big}</div><div class="cd-l">${label}</div>
-    <div class="cd-d">${esc(formatDateShort(s.start))} → ${esc(formatDateShort(s.end))} · ${tripDays()} dias</div></div>`;
-}
-
 function citiesBlock() {
   const cities = uniqueCities();
   if (!cities.length) return '';
@@ -93,8 +83,7 @@ function renderNav(route) {
   const link = ([key, label]) =>
     `<li><a href="#${key}"${key === route ? ' aria-current="page"' : ''}>${icon(key)}<span>${esc(label)}</span></a></li>`;
   $('#nav').innerHTML =
-    countdownBlock()
-    + NAV_GROUPS.map(([title, items]) => `<div class="nav-group"><h4>${esc(title)}</h4><ul>${items.map(link).join('')}</ul></div>`).join('')
+    NAV_GROUPS.map(([title, items]) => `<div class="nav-group"><h4>${esc(title)}</h4><ul>${items.map(link).join('')}</ul></div>`).join('')
     + citiesBlock()
     + `<div class="nav-group nav-foot"><ul>${link(['config', 'Configurações'])}</ul></div>`;
   $('#navTrip').textContent = uniqueCities().map(c => c.name.replace(/\s*\(.*\)/, '')).join(' · ');

@@ -1,7 +1,7 @@
 /** Página "Visão geral": painel com rota, indicadores, alertas e gráficos. */
 import { EXPENSE_CATEGORIES } from '../config/constants.js';
 import { esc, compareBy } from '../lib/util.js';
-import { todayISO, formatDateLong, formatDateShort } from '../lib/dates.js';
+import { todayISO, diffDays, formatDateLong, formatDateShort, formatDayMonth } from '../lib/dates.js';
 import { formatBRL, formatDuration } from '../lib/format.js';
 import { trip } from '../state/store.js';
 import {
@@ -10,38 +10,120 @@ import {
 } from '../model/trip.js';
 import { financeSummary, sumForecastBy, forecastBRL, categoryTotals, realizedBRL } from '../model/finance.js';
 import { buildAlerts, planningProgress } from '../model/insights.js';
-import { pageHeader, kpi, dot, statusPill, table, emptyState } from '../ui/components.js';
+import { kpi, dot, statusPill, table, emptyState } from '../ui/components.js';
 import { bars, donut, lineChart, progressBar } from '../ui/charts.js';
 import { img, cityHero } from '../ui/photos.js';
+import { afterRender } from '../ui/render.js';
 
 const LIST_LIMIT = 6;
 
-/** Rota como uma fileira de cartões-postais: origem → cidades (com foto) → volta. */
+/* Ícones de traço (24×24) para o conector entre cartões, por modalidade. */
+const MODE_ICONS = {
+  'avião': '<path d="M21 15.5 13.5 11V5.5a1.5 1.5 0 0 0-3 0V11L3 15.5V17l7.5-2.2V19l-2 1.5V22l3.5-1 3.5 1v-1.5l-2-1.5v-4.2L21 17z"/>',
+  trem: '<rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 10h12M9 20l1-3.5M15 20l-1-3.5"/>',
+  'ônibus': '<rect x="5" y="3.5" width="14" height="14" rx="2"/><path d="M5 11h14M8 20v-2.5M16 20v-2.5"/>',
+  carro: '<path d="M4 16v-4l2-5h12l2 5v4zM4 16v2M20 16v2M4 12h16"/>',
+  barco: '<path d="M3 18c2 1.5 4 1.5 6 0 2 1.5 4 1.5 6 0 2 1.5 4 1.5 6 0M5 15l1-5h12l1 5M12 4v6"/>',
+};
+const ARROW_ICON = '<path d="M4 12h15M14 7l5 5-5 5"/>';
+const modeIcon = mode => `<svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS[mode] || ARROW_ICON}</svg>`;
+
+/** Nome sem complemento entre parênteses, para comparar "Madrid (retorno)" com "Madrid". */
+const baseName = name => String(name || '').replace(/\s*\(.*\)/, '').trim().toLowerCase();
+
+/** Trecho de `from` para `to`: o escolhido, senão a primeira opção cadastrada. */
+function legBetween(from, to) {
+  const options = trip.legs.filter(l => baseName(l.from) === baseName(from) && baseName(l.to) === baseName(to));
+  return options.find(l => l.chosen) || options[0] || null;
+}
+
+/** Conector entre dois cartões; vazio (só o espaço) quando não há trecho cadastrado. */
+function routeLink(from, to) {
+  const leg = legBetween(from, to);
+  if (!leg) return '<span class="pc-link" aria-hidden="true"></span>';
+  const label = `${leg.mode}${leg.chosen ? '' : ' (não escolhido)'}`;
+  return `<span class="pc-link${leg.chosen ? '' : ' tentative'}" role="img" aria-label="${esc(`${from} → ${to}: ${label}`)}" title="${esc(label)}">${modeIcon(leg.mode)}</span>`;
+}
+
+const PLANE = modeIcon('avião');
+
+/** "Espanha, França e Itália" */
+const listPT = items => (items.length > 1 ? `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}` : items[0] || '');
+
+/** Contagem regressiva até o embarque: número grande + legenda. */
+function countdown(start) {
+  if (!start) return '';
+  const left = diffDays(todayISO(), start);
+  if (left < 0) return '<div class="cd"><b>Em viagem</b></div>';
+  if (left === 0) return '<div class="cd"><b>Hoje</b><span>é o embarque</span></div>';
+  return `<div class="cd"><b>${left}</b><span>${left === 1 ? 'dia' : 'dias'} para embarcar</span></div>`;
+}
+
+/**
+ * Cabeçalho da viagem: título com os países (das cidades com hospedagem), período,
+ * dias e viajantes; contagem regressiva e botões à direita no desktop.
+ */
+function tripHeader(cities) {
+  const s = trip.settings;
+  const countries = [...new Set(cities.map(c => c.country).filter(Boolean))];
+  const title = listPT(countries) || s.name || 'Minha viagem';
+  const facts = [
+    `${formatDayMonth(s.start)} – ${formatDayMonth(s.end)}`,
+    `${tripDays()} dias`,
+    `${travelers()} viajantes`,
+    ...(s.flexible ? ['datas flexíveis'] : []),
+  ];
+  return `<header class="head trip-head">
+      <div class="th-title"><h1>${esc(title)}</h1><p>${esc(facts.join(' · '))}</p></div>
+      ${countdown(s.start)}
+      <div class="row th-actions"><button class="btn" data-act="new-exp">+ Despesa</button><button class="btn pri" data-act="new-act">+ Atividade</button></div>
+    </header>`;
+}
+
+/** Rota como uma fileira de cartões-postais: saída → cidades (com foto, largura pelas noites) → volta. */
 export function routeStrip() {
   const settings = trip.settings;
   const airports = ((settings.airports || '').match(/\b[A-Z]{3}\b/g) || ['origem']);
   const uniqueAirports = [...new Set(airports)].join(' · ');
+  const origin = settings.origin || 'Origem';
+  const cities = sortedCities();
 
   const endpoint = (label, name, info) =>
-    `<div class="pc pc-end"><span class="pc-k">${esc(label)}</span><b>${esc(name)}</b><span class="pc-i">${info}</span></div>`;
+    `<div class="pc pc-end">${PLANE}<span class="pc-k">${esc(label)}</span><b>${esc(name)}</b><span class="pc-i">${info}</span></div>`;
 
-  const cities = sortedCities().map((c, i) => {
+  const cityCard = c => {
     const nights = cityNights(c);
-    const cityKey = c.name.replace(/\s*\(.*\)/, '');
-    const destination = sortedCities().find(item => item.name.replace(/\s*\(.*\)/, '') === cityKey);
-    return `<a class="pc" href="#destinos" data-city="${esc(destination?.id || c.id)}" style="--c:${esc(cityColor(c.id))}">
+    const destination = cities.find(item => baseName(item.name) === baseName(c.name));
+    return `<a class="pc" href="#destinos" data-city="${esc(destination?.id || c.id)}" style="--c:${esc(cityColor(c.id))};--n:${nights}">
       <figure class="pc-ph">${img(cityHero(c.name), 'm', c.name)}</figure>
-      <div class="pc-b"><span class="pc-k">${String(i + 1).padStart(2, '0')} · ${esc(c.country || '')}</span><b>${esc(c.name)}</b>
-      <span class="pc-i">${esc(formatDateShort(c.arrive))} – ${esc(formatDateShort(c.depart))} · ${nights} ${nights === 1 ? 'noite' : 'noites'}</span></div></a>`;
-  }).join('');
+      <div class="pc-b"><b>${esc(c.name)}</b><span class="pc-k">${esc(c.country || '')}</span>
+      <span class="pc-i"><span class="nw">${esc(formatDateShort(c.arrive))} – ${esc(formatDateShort(c.depart))}</span> · <span class="nw">${nights} ${nights === 1 ? 'noite' : 'noites'}</span></span></div></a>`;
+  };
+
+  // origem → cidade 1 → … → cidade n → origem, com um conector entre cada par
+  const stops = [origin, ...cities.map(c => c.name), origin];
+  const cards = cities.map((c, i) => routeLink(stops[i], stops[i + 1]) + cityCard(c)).join('')
+    + routeLink(stops[cities.length], stops[cities.length + 1]);
+
+  afterRender(watchRouteScroll);
 
   const dayTrips = [...new Set(trip.places.filter(p => p.dayTripCity).map(p => p.dayTripCity))];
-  return `<div class="postcards" role="list" aria-label="Rota da viagem">
-      ${endpoint('Saída', settings.origin || 'Origem', `${esc(formatDateShort(settings.start))} · ${esc(uniqueAirports)}`)}
-      ${cities}
+  return `<div class="route-wrap"><div class="postcards" id="routeStrip" tabindex="0" aria-label="Rota da viagem (role para ver mais)">
+      ${endpoint('Saída', origin, `${esc(formatDateShort(settings.start))} · ${esc(uniqueAirports)}`)}
+      ${cards}
       ${endpoint('Volta', 'Brasil', esc(formatDateShort(settings.end)))}
-    </div>`
+    </div></div>`
     + (dayTrips.length ? `<p class="small mut route-note">Bate-voltas sem hospedagem extra: ${esc(dayTrips.join(' · '))}.</p>` : '');
+}
+
+/** Esconde o degradê da borda direita quando a faixa chega ao fim (ou cabe inteira). */
+function watchRouteScroll() {
+  const strip = document.getElementById('routeStrip');
+  if (!strip) return;
+  const update = () => strip.parentElement.classList.toggle('at-end', strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4);
+  strip.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(strip);
+  update();
 }
 
 /** Pontos acumulados (previsto e pago) pela data de cada despesa. */
@@ -90,7 +172,7 @@ function kpiGrid(summary, cities, countries) {
     + kpi('Orçamento total', formatBRL(summary.budget), `previsto: ${formatBRL(summary.forecast)}`)
     + kpi('Reservado ou pago', formatBRL(summary.committed), `${Math.round(pct * 100)}% do orçamento${committedBar}`)
     + kpi('Gastos realizados', formatBRL(summary.paid), diff ? `${diff > 0 ? '+' : ''}${formatBRL(diff)} vs. estimado` : 'pagos até agora')
-    + kpi('Saldo disponível', formatBRL(summary.available), 'orçamento − comprometido')
+    + kpi('Saldo disponível', formatBRL(summary.available), 'orçamento − comprometido', 'lead')
     + kpi('Falta reservar', formatBRL(summary.stillToBook), 'previsto ainda não reservado')
     + kpi('Por pessoa', formatBRL(summary.perPerson), `${formatBRL(summary.perDay)} por dia (casal)`)
     + `</div>`;
@@ -109,7 +191,8 @@ function alertsCard() {
     ? pendingChecklist.map(c => `<div class="chk"><input type="checkbox" data-act="chk" data-id="${esc(c.id)}" aria-label="Concluir"><span class="tx">${esc(c.text)}<br><span class="small mut">${esc(c.cat)}${c.due ? ' · até ' + esc(formatDateShort(c.due)) : ''}</span></span></div>`).join('')
     : '<p class="mut">Tudo concluído.</p>';
 
-  return `<div class="card"><h2>Alertas e pendências</h2>${alertsHtml}
+  // Nível 1 (destaque): o que pede ação agora.
+  return `<div class="card lead"><h2>Alertas e pendências</h2>${alertsHtml}
       <h3 style="margin-top:18px">Checklist</h3>${checklistHtml}</div>`;
 }
 
@@ -147,7 +230,7 @@ function upcomingActivitiesCard() {
 
   const list = upcoming.map(a => `<li class="act"><div class="t">${esc(a.start)}<small>${esc(formatDateLong(a.date))}</small></div><div><h3>${esc(a.name)}</h3><div class="meta">${dot(cityColor(a.city))}${esc(cityName(a.city))} · ${esc(a.cat)} · ${formatDuration(a.dur)}</div></div></li>`).join('');
 
-  return `<div class="card sec"><div class="row" style="justify-content:space-between;align-items:baseline"><h2>Primeiros passos do roteiro</h2><a class="small" href="#roteiro">ver roteiro completo →</a></div>${upcoming.length ? `<ul class="agenda" style="display:grid;gap:8px">${list}</ul>` : emptyState('Nenhuma atividade futura.')}</div>`;
+  return `<div class="card sec"><div class="row" style="justify-content:space-between;align-items:baseline"><h2>Primeiros passos do roteiro</h2><a class="small" href="#roteiro">ver roteiro completo →</a></div>${upcoming.length ? `<ul class="agenda">${list}</ul>` : emptyState('Nenhuma atividade futura.')}</div>`;
 }
 
 function spendingCards() {
@@ -180,15 +263,11 @@ function evolutionCard() {
 }
 
 export function overviewPage() {
-  const settings = trip.settings;
   const summary = financeSummary();
   const cities = sortedCities();
   const countries = tripCountries(cities);
 
-  const subtitle = `${esc(formatDateLong(settings.start))} a ${esc(formatDateLong(settings.end))} · ${travelers()} viajantes${settings.flexible ? ' · datas flexíveis' : ''}`;
-  const buttons = `<button class="btn" data-act="new-exp">+ Despesa</button><button class="btn pri" data-act="new-act">+ Atividade</button>`;
-
-  return pageHeader(settings.name || 'Minha viagem', subtitle, buttons)
+  return tripHeader(cities)
     + routeStrip()
     + kpiGrid(summary, cities, countries)
     + `<div class="g2 sec">${alertsCard()}

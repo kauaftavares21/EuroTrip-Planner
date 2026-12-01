@@ -19,9 +19,9 @@ export const cityOptions = (selected, allLabel = 'Todas as cidades', includeOrig
 export const pageHeader = (title, subtitleHtml, buttonsHtml = '') =>
   `<div class="head"><div><h1>${esc(title)}</h1>${subtitleHtml ? `<p>${subtitleHtml}</p>` : ''}</div><div class="row">${buttonsHtml}</div></div>`;
 
-/** Cartão de indicador (KPI). `value` e `sub` aceitam HTML. */
-export const kpi = (label, value, sub = '') =>
-  `<div class="card kpi"><div class="l">${label}</div><div class="v">${value}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
+/** Cartão de indicador (KPI). `value` e `sub` aceitam HTML. `extraClass` = 'lead' para o nível de destaque. */
+export const kpi = (label, value, sub = '', extraClass = '') =>
+  `<div class="card kpi${extraClass ? ' ' + extraClass : ''}"><div class="l">${label}</div><div class="v">${value}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
 
 /** Bolinha colorida usada em legendas e listas. */
 export const dot = (color, extraStyle = '') => `<i class="dot" style="background:${esc(color)}${extraStyle}"></i>`;

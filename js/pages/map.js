@@ -197,7 +197,7 @@ function drawMap() {
     const faded = p.type === 'hospedagem' && !confirmed ? 'fill-opacity=".55"' : '';
     const shape = `<path d="${symbolPath(p.type, isCity ? 170 : 90)}" style="fill:${PLACE_TYPES[p.type].color};stroke:var(--on-dark)" stroke-width="1.5" ${faded}/>`;
     const name = p.name.length > 30 ? p.name.slice(0, 28) + '…' : p.name;
-    const label = isCity ? `<text x="9" y="4" font-size="12" font-weight="600" paint-order="stroke" style="stroke:${colors.halo}" stroke-width="3" fill="currentColor">${esc(name)}</text>` : '';
+    const label = isCity ? `<text x="9" y="4" class="fs-xs" font-weight="600" paint-order="stroke" style="stroke:${colors.halo}" stroke-width="3" fill="currentColor">${esc(name)}</text>` : '';
     addMark(xy[0], xy[1], shape + label, () => showPlacePanel(p));
   });
 
@@ -207,14 +207,14 @@ function drawMap() {
       const xy = proj([c.lon, c.lat]);
       addMark(xy[0], xy[1],
         `<circle r="12" style="fill:${colors.halo};stroke:${esc(colorOfCity(c))}" stroke-width="6"/>`
-        + `<text x="18" y="-4" font-size="16" font-weight="800" paint-order="stroke" style="stroke:${colors.halo}" stroke-width="4" fill="currentColor">${esc(c.name)}</text>`
-        + `<text x="18" y="13" font-size="12" paint-order="stroke" style="stroke:${colors.halo}" stroke-width="3" fill="currentColor" opacity=".8">${esc(formatDateShort(c.arrive))}–${esc(formatDateShort(c.depart))}</text>`,
+        + `<text x="18" y="-4" class="fs-md" font-weight="800" paint-order="stroke" style="stroke:${colors.halo}" stroke-width="4" fill="currentColor">${esc(c.name)}</text>`
+        + `<text x="18" y="13" class="fs-xs" paint-order="stroke" style="stroke:${colors.halo}" stroke-width="3" fill="currentColor" opacity=".8">${esc(formatDateShort(c.arrive))}–${esc(formatDateShort(c.depart))}</text>`,
         () => showCityPanel(c), true);
     });
   }
 
   floatingLabels.forEach(([x, y, text]) =>
-    addMark(x, y, `<text font-size="13" font-weight="700" paint-order="stroke" style="stroke:${colors.halo}" stroke-width="3" fill="currentColor">${esc(text)}</text>`));
+    addMark(x, y, `<text class="fs-sm" font-weight="700" paint-order="stroke" style="stroke:${colors.halo}" stroke-width="3" fill="currentColor">${esc(text)}</text>`));
 
   if (isCity) drawScaleBar(svg, proj, W, H);
 
@@ -266,7 +266,7 @@ function drawDayRoute(layer, proj, addMark) {
     .attr('vector-effect', 'non-scaling-stroke').attr('opacity', 0.85);
   acts.forEach((a, i) => {
     const [x, y] = points[i];
-    addMark(x, y, `<circle r="11" style="fill:${esc(color)}"/><text text-anchor="middle" dy="4" font-size="12" font-weight="800" style="fill:var(--on-dark)">${i + 1}</text>`, () => showActivityPanel(a), true);
+    addMark(x, y, `<circle r="11" style="fill:${esc(color)}"/><text text-anchor="middle" dy="4" class="fs-xs" font-weight="800" style="fill:var(--on-dark)">${i + 1}</text>`, () => showActivityPanel(a), true);
   });
 }
 
@@ -278,7 +278,7 @@ function drawScaleBar(svg, proj, W, H) {
   const pxPerKm = Math.abs(proj([oneKmLon, center[1]])[0] - p1[0]);
   const km = pxPerKm > 160 ? 0.5 : pxPerKm < 50 ? 2 : 1;
   svg.append('g').attr('transform', `translate(16,${H - 24})`)
-    .html(`<rect width="${pxPerKm * km}" height="6" fill="currentColor"/><text y="-6" font-size="12" fill="currentColor">${km} km</text>`);
+    .html(`<rect width="${pxPerKm * km}" height="6" fill="currentColor"/><text y="-6" class="fs-xs" fill="currentColor">${km} km</text>`);
 }
 
 /* ---------------- painel lateral ---------------- */

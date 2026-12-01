@@ -43,6 +43,12 @@ export function formatDateLong(isoDate) {
   return d ? `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}` : '—';
 }
 
+/** "26 mar" */
+export function formatDayMonth(isoDate) {
+  const d = parseDate(isoDate);
+  return d ? `${d.getDate()} ${MONTHS[d.getMonth()]}` : '';
+}
+
 /** "25/03" */
 export function formatDateShort(isoDate) {
   const d = parseDate(isoDate);

@@ -129,7 +129,7 @@ function expenseSheet() {
   const list = filteredExpenses();
   const totals = financeSummary(list);
   const body = list.length
-    ? table(EXPENSE_COLUMNS, list)
+    ? table(EXPENSE_COLUMNS, list, 'stack expenses')
     : emptyState('Nenhuma despesa encontrada com esses filtros.', '<button class="btn" data-act="clear-f">Limpar filtros</button>');
 
   return `<div class="card sec"><h2>Planilha de despesas</h2>${filtersHtml()}

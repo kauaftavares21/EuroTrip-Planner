@@ -296,7 +296,7 @@ function byCityView() {
     const dates = [...new Set(acts.map(a => a.date))];
     const period = c.arrive ? esc(formatDateShort(c.arrive)) + '–' + esc(formatDateShort(c.depart)) + ' · ' : '';
 
-    const daysHtml = dates.map(d => `<h3 style="margin:12px 0 4px;font-size:15px"><a href="#roteiro" data-act="goday" data-d="${d}">${esc(formatDateLong(d))}</a></h3><div class="small">${acts.filter(a => a.date === d).map(a => `<div style="padding:3px 0"><b>${esc(a.start)}</b> ${esc(a.name)} <span class="mut">· ${esc(a.cat)}</span></div>`).join('')}</div>`).join('');
+    const daysHtml = dates.map(d => `<h3 style="margin:12px 0 4px"><a href="#roteiro" data-act="goday" data-d="${d}">${esc(formatDateLong(d))}</a></h3><div class="small">${acts.filter(a => a.date === d).map(a => `<div style="padding:3px 0"><b>${esc(a.start)}</b> ${esc(a.name)} <span class="mut">· ${esc(a.cat)}</span></div>`).join('')}</div>`).join('');
 
     return cityCardOpen(colorOfCity(c))
       + cardHeader(c.name, `<span class="small mut">${period}${acts.length} atividades · ${formatBRL(cost)}/pessoa</span>`)

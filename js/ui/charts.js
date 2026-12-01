@@ -57,8 +57,8 @@ export function donut(rows) {
     .join('');
 
   return `<div class="donut"><svg viewBox="0 0 160 160" role="img" aria-label="Distribuição por categoria">${arcs}`
-    + `<text x="80" y="76" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">total</text>`
-    + `<text x="80" y="94" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${esc(formatBRL(total).replace('R$ ', 'R$'))}</text>`
+    + `<text x="80" y="76" text-anchor="middle" class="fs-xs" fill="currentColor" opacity=".7">total</text>`
+    + `<text x="80" y="94" text-anchor="middle" class="fs-md" font-weight="800" fill="currentColor">${esc(formatBRL(total).replace('R$ ', 'R$'))}</text>`
     + `</svg><div class="lg">${legend}</div></div>`;
 }
 
@@ -98,7 +98,7 @@ function drawLineChart(svg, series) {
   const X = date => pad.l + (W - pad.l - pad.r) * ((+parseDate(date) - x0) / ((x1 - x0) || 1));
   const Y = value => H - pad.b - (H - pad.t - pad.b) * value / yMax;
   const axisText = (x, y, text, anchor = '') =>
-    `<text x="${x}" y="${y}"${anchor ? ` text-anchor="${anchor}"` : ''} font-size="12" fill="currentColor" opacity=".7">${esc(text)}</text>`;
+    `<text x="${x}" y="${y}"${anchor ? ` text-anchor="${anchor}"` : ''} class="fs-xs" fill="currentColor" opacity=".7">${esc(text)}</text>`;
 
   let out = '';
   // Linhas de grade em 0%, 50% e 100% (com valor à esquerda em telas largas)
